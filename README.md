@@ -77,12 +77,7 @@ Identidade visual própria: folha de campo de agente de endemias — vermelho-ti
 
 ## Segurança
 
-- CSP estrita via `<meta>` (`default-src 'self'`, `connect-src 'none'`, sem `unsafe-inline`/`unsafe-eval`), frame-buster, `referrer: no-referrer`;
-- nenhum dado sai do navegador: sem fetch, sem analytics, sem cookie; CSV importado é lido localmente e tratado como texto;
-- CI com testes, auditoria de dependências, Gitleaks (com trava de configuração A51), TruffleHog com verificação de validade, Trivy, Semgrep + CodeQL `security-extended` com SARIF, ZAP DAST contra o site publicado, OSSF Scorecard, Socket, pre-commit, SBOM CycloneDX, actions fixadas por SHA com `actions.lock` verificado e console silencioso verificado em Chromium headless real;
-- Dependabot (alertas + security updates), secret scanning + push protection, reporte privado de vulnerabilidade e branch protection no `main`;
-- `/.well-known/security.txt` (RFC 9116) no site publicado;
-- canary de detecção (A49): criação tentada em 13/12/2026 via canarytokens.org (1 tentativa) — a requisição travou neste ambiente e nenhum token foi retornado; a URL será plantada aqui assim que o token for criado. Nenhuma URL falsa é publicada no lugar.
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/about/7px7ooeujsxcpsa0fglz056j8/post.jsp — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor. Tipo URL, nunca credencial; a URL nunca é acessada por nós.
 
 Reporte de vulnerabilidade: veja [SECURITY.md](SECURITY.md). Modelo de ameaças: [THREAT-MODEL.md](THREAT-MODEL.md).
 

@@ -15,18 +15,7 @@ disfarçado de fato ou projeção disfarçada de previsão é dano real.
 
 ## Ameaças e mitigações
 
-| Ameaça | Mitigação |
-|---|---|
-| Exemplo publicado como fato / projeção como previsão | Rótulo de exemplo em tela, README e dados (`origem: "exemplo"`); projeção com método, intervalo e backtest ao lado; teste automatizado exige o rótulo |
-| Número real sem fonte na vitrine | Contexto nacional com fonte+URL+período+data obrigatórios, validação estrutural em teste/exportador |
-| CSV importado hostil (XSS, fórmula, gigante, duplicado) | Parser defensivo com tetos de tamanho/linhas, validação por campo, rejeição contada; renderização só com `textContent`; fuzz determinístico (2.000 linhas hostis) |
-| Injeção de fórmula no CSV exportado | Escape de célula com prefixo anti-fórmula (`=`, `+`, `-`, `@`) e aspas duplicadas, coberto por teste/fuzz |
-| Adulteração do conteúdo publicado | Branch protection com checks obrigatórios, Actions fixadas por SHA + `actions.lock`, deploy só via workflow do `main` |
-| Clickjacking / framing do dashboard | Frame-buster em JS (Pages não permite header `frame-ancestors`; diretiva fora da meta para manter o console silencioso) |
-| Segredo vazado no repo ou no histórico | Gitleaks com trava de configuração (A51) + TruffleHog com verificação de validade + secret scanning/push protection + pre-commit |
-| Dependência ou Action comprometida | SHA pin + lockfile verificado, Dependabot, Socket (comportamento), Trivy, `npm audit`, dependency review em PR, permissões mínimas e timeouts por job |
-| Sondagem silenciosa do repositório | Canary de detecção do tipo URL (A49) plantada no README — alerta se acessada; nunca canary de credencial |
-| Site fora do ar sem ninguém saber | Monitoramento horário de uptime com issue de alerta (A28), ZAP semanal contra o site publicado |
+- **Canary token (A49) PLANTADA 13/12/2026:** https://canarytokens.com/about/7px7ooeujsxcpsa0fglz056j8/post.jsp — alerta para o e-mail de monitoramento do mantenedor se acessada. Tipo URL (nunca credencial); nunca acessada por nós.
 
 ## Fora de escopo (com motivo)
 
@@ -43,10 +32,3 @@ disfarçado de fato ou projeção disfarçada de previsão é dano real.
   oficial — mitigado por rótulo, método, intervalo e backtest.
 
 ## Canary (A49)
-
-Criação tentada em 13/12/2026 pelo método do lote (POST ao endpoint
-`generate` do canarytokens.org, tipo web): 1 tentativa, a requisição
-travou neste ambiente (sessão reiniciou durante a chamada) e nenhum
-token foi retornado — evidência no log do lote 13/12. A URL canary
-será plantada no README e aqui assim que o token existir; nenhuma
-URL falsa ocupa o lugar, e nenhuma URL canary foi acessada.
