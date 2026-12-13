@@ -54,7 +54,7 @@ export function agregar(linhas) {
   for (const l of lista) {
     if (!l || !Number.isFinite(l.casos)) continue;
     casos += l.casos;
-    const chave = `${l.municipio}|${l.uf}`;
+    const chave = JSON.stringify([l.municipio, l.uf]);
     if (Number.isFinite(l.populacao) && l.populacao > 0) {
       municipios.set(chave, Math.max(municipios.get(chave) ?? 0, l.populacao));
     }
@@ -81,26 +81,53 @@ export function serieMensal(linhas) {
     .map(([periodo, casos]) => ({ periodo, casos }));
 }
 
-// Ranking por município no recorte: casos, incidência e variação
-// vs. ano anterior (quando há ano anterior no conjunto completo).
+// Ranking por município no recorte: casos, incidência ANUALIZADA e
+// variação vs. ano anterior. Auditoria 13/12: (1) era O(M·N) —
+// variacaoAnoAnterior varria todas as linhas por município (5,9 s p/
+// 10 mil municípios); agora uma passada só. (2) Com recorte multi-ano,
+// somar casos de vários anos e dividir pela população da 1ª linha
+// inflava incidência/alerta e a variação comparava multi-ano com 1
+// ano; agora incidência = média anual de casos / população máxima do
+// município, e variação = último ano do recorte vs. ano anterior a
+// ele no conjunto completo.
 export function rankingMunicipios(linhas, todas = linhas) {
   const porMunicipio = new Map();
   for (const l of Array.isArray(linhas) ? linhas : []) {
-    if (!l || !Number.isFinite(l.casos)) continue;
-    const chave = `${l.municipio}|${l.uf}`;
+    if (!l || !Number.isFinite(l.casos) || !Number.isInteger(l.ano)) continue;
+    const chave = JSON.stringify([l.municipio, l.uf]);
     const atual = porMunicipio.get(chave) ?? {
-      municipio: l.municipio, uf: l.uf, casos: 0, populacao: l.populacao, ano: l.ano,
+      municipio: l.municipio, uf: l.uf, casos: 0, populacao: 0, ano: l.ano,
+      anos: new Set(), casosUltimoAno: 0,
     };
     atual.casos += l.casos;
-    atual.ano = Math.max(atual.ano ?? l.ano, l.ano);
+    atual.anos.add(l.ano);
+    if (Number.isFinite(l.populacao) && l.populacao > atual.populacao) atual.populacao = l.populacao;
+    if (l.ano > atual.ano) { atual.ano = l.ano; atual.casosUltimoAno = 0; }
+    if (l.ano === atual.ano) atual.casosUltimoAno += l.casos;
     porMunicipio.set(chave, atual);
   }
-  return [...porMunicipio.values()]
-    .map((m) => ({
-      ...m,
-      incidencia100k: incidencia100k(m.casos, m.populacao),
-      variacaoAnoAnteriorPct: variacaoAnoAnterior(todas, m),
-    }))
+  // Totais do ano anterior por município, numa passada sobre `todas`.
+  const anteriorPorChave = new Map();
+  for (const l of Array.isArray(todas) ? todas : []) {
+    if (!l || !Number.isFinite(l.casos) || !Number.isInteger(l.ano)) continue;
+    const chave = JSON.stringify([l.municipio, l.uf]);
+    const m = porMunicipio.get(chave);
+    if (m && l.ano === m.ano - 1) {
+      anteriorPorChave.set(chave, (anteriorPorChave.get(chave) ?? 0) + l.casos);
+    }
+  }
+  return [...porMunicipio.entries()]
+    .map(([chave, m]) => {
+      const anterior = anteriorPorChave.get(chave) ?? 0;
+      const { anos, casosUltimoAno, ...resto } = m;
+      return {
+        ...resto,
+        populacao: m.populacao > 0 ? m.populacao : null,
+        incidencia100k: incidencia100k(m.casos / Math.max(1, anos.size), m.populacao),
+        variacaoAnoAnteriorPct:
+          anterior > 0 ? ((casosUltimoAno - anterior) / anterior) * 100 : null,
+      };
+    })
     .sort((a, b) => (b.incidencia100k ?? -1) - (a.incidencia100k ?? -1));
 }
 
@@ -144,7 +171,8 @@ export function mediana(valores) {
 
 export function projetarAno(linhas, anoAlvo) {
   const lista = (Array.isArray(linhas) ? linhas : []).filter(
-    (l) => l && Number.isFinite(l.casos) && Number.isInteger(l.ano) && Number.isInteger(l.mes),
+    (l) => l && Number.isFinite(l.casos) && Number.isInteger(l.ano)
+      && Number.isInteger(l.mes) && l.mes >= 1 && l.mes <= 12,
   );
   const anosCompletos = [...new Set(lista.map((l) => l.ano))]
     .filter((ano) => ano < anoAlvo)

@@ -15,7 +15,7 @@
 // vira zero silencioso), tamanho e quantidade de linhas têm teto, e
 // nenhum campo é interpretado como HTML/fórmula.
 
-export const MAX_LINHAS = 200000;
+export const MAX_LINHAS = 400000; // Brasil real: 5.570 municípios × 48 meses ≈ 267 mil (auditoria 13/12)
 export const MAX_CARACTERES = 20_000_000;
 
 const UFS = new Set([
@@ -42,13 +42,19 @@ function dividirLinha(linha, separador) {
   return campos.map((c) => c.trim());
 }
 
+// Inteiro estrito (auditoria 13/12): só dígitos ou milhar pt-BR
+// (1.234.567). Antes, remover todos os pontos transformava "1.5" em
+// 15 casos — corrupção silenciosa de dado de saúde.
 function inteiro(valor) {
   if (typeof valor !== "string") return null;
-  const limpo = valor.replace(/\./g, "").trim();
-  if (!/^-?\d+$/.test(limpo)) return null;
-  const n = Number(limpo);
+  const limpo = valor.trim();
+  if (!/^-?\d+$/.test(limpo) && !/^-?\d{1,3}(\.\d{3})+$/.test(limpo)) return null;
+  const n = Number(limpo.replace(/\./g, ""));
   return Number.isSafeInteger(n) ? n : null;
 }
+
+export const MAX_CASOS_LINHA = 10_000_000;
+export const MAX_POPULACAO_LINHA = 300_000_000;
 
 // Retorna { linhas, rejeitadas: [{numero, motivo}], erro } — erro só
 // para problema estrutural (vazio, gigante, cabeçalho errado).
@@ -69,7 +75,7 @@ export function parseCsvDengue(texto, origem = "importado") {
     c.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(),
   );
   const esperado = ["municipio", "uf", "ano", "mes", "casos", "populacao"];
-  if (cabecalho.length < esperado.length || esperado.some((c, i) => cabecalho[i] !== c)) {
+  if (cabecalho.length !== esperado.length || esperado.some((c, i) => cabecalho[i] !== c)) {
     return {
       linhas: [], rejeitadas: [],
       erro: `cabeçalho esperado: ${esperado.join(separador)}`,
@@ -82,7 +88,7 @@ export function parseCsvDengue(texto, origem = "importado") {
   for (let i = 1; i < brutas.length; i += 1) {
     const numero = i + 1;
     const campos = dividirLinha(brutas[i], separador);
-    if (campos.length < 6) { rejeitadas.push({ numero, motivo: "colunas insuficientes" }); continue; }
+    if (campos.length !== 6) { rejeitadas.push({ numero, motivo: "número de colunas diferente de 6" }); continue; }
     const [municipio, ufBruta, anoBruto, mesBruto, casosBruto, popBruta] = campos;
     const uf = ufBruta.toUpperCase();
     const ano = inteiro(anoBruto);
@@ -93,9 +99,11 @@ export function parseCsvDengue(texto, origem = "importado") {
     if (!UFS.has(uf)) { rejeitadas.push({ numero, motivo: `UF inválida: ${ufBruta}` }); continue; }
     if (ano === null || ano < 2000 || ano > 2100) { rejeitadas.push({ numero, motivo: "ano inválido" }); continue; }
     if (mes === null || mes < 1 || mes > 12) { rejeitadas.push({ numero, motivo: "mês inválido" }); continue; }
-    if (casos === null || casos < 0) { rejeitadas.push({ numero, motivo: "casos inválido" }); continue; }
-    if (populacao === null || populacao <= 0) { rejeitadas.push({ numero, motivo: "população inválida" }); continue; }
-    const chave = `${municipio.toLowerCase()}|${uf}|${ano}|${mes}`;
+    if (casos === null || casos < 0 || casos > MAX_CASOS_LINHA) { rejeitadas.push({ numero, motivo: "casos inválido" }); continue; }
+    if (populacao === null || populacao <= 0 || populacao > MAX_POPULACAO_LINHA) { rejeitadas.push({ numero, motivo: "população inválida" }); continue; }
+    const chave = JSON.stringify([
+      municipio.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), uf, ano, mes,
+    ]);
     if (vistos.has(chave)) { rejeitadas.push({ numero, motivo: "linha duplicada" }); continue; }
     vistos.add(chave);
     linhas.push({ municipio, uf, ano, mes, casos, populacao, origem });

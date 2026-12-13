@@ -132,7 +132,10 @@ function renderPainel() {
 
   const corpo = $("tabela-ranking").querySelector("tbody");
   corpo.replaceChildren();
-  for (const m of rankingMunicipios(recorte, dados)) {
+  // Teto de render (auditoria 13/12): importar o Brasil inteiro não
+  // pode congelar a aba desenhando milhares de linhas a cada tecla.
+  const ranking = rankingMunicipios(recorte, dados);
+  for (const m of ranking.slice(0, 200)) {
     const nivel = nivelAlerta(m.incidencia100k);
     const linha = el("tr");
     const selo = el("span", `selo ${nivel.classe}`, nivel.rotulo);
@@ -148,6 +151,13 @@ function renderPainel() {
         : `${m.variacaoAnoAnteriorPct >= 0 ? "+" : ""}${formatarDecimal(m.variacaoAnoAnteriorPct)}%`),
       celulaSelo,
     );
+    corpo.append(linha);
+  }
+  if (ranking.length > 200) {
+    const linha = el("tr");
+    const celula = el("td", "", `Mostrando os 200 municípios de maior incidência de ${formatarNumero(ranking.length)} no recorte — refine o filtro para ver os demais.`);
+    celula.colSpan = 6;
+    linha.append(celula);
     corpo.append(linha);
   }
   if (corpo.children.length === 0) {
@@ -170,16 +180,16 @@ function renderMapa() {
   grade.replaceChildren();
   // Posições da grade vêm do cadastro de exemplo; município importado
   // fora do cadastro entra ao final, sem posição geográfica.
-  const posicoes = new Map(MUNICIPIOS_EXEMPLO.map((m) => [`${m.municipio}|${m.uf}`, m]));
+  const posicoes = new Map(MUNICIPIOS_EXEMPLO.map((m) => [JSON.stringify([m.municipio, m.uf]), m]));
   const recorteAno = ano === "todos" ? dados : dados.filter((l) => l.ano === Number(ano));
   const ranking = rankingMunicipios(recorteAno, dados);
-  const porChave = new Map(ranking.map((m) => [`${m.municipio}|${m.uf}`, m]));
+  const porChave = new Map(ranking.map((m) => [JSON.stringify([m.municipio, m.uf]), m]));
   const chaves = [...new Set([...posicoes.keys(), ...porChave.keys()])];
 
   for (const chave of chaves) {
     const m = porChave.get(chave);
     const pos = posicoes.get(chave);
-    const [municipio, uf] = chave.split("|");
+    const [municipio, uf] = JSON.parse(chave);
     const nivel = nivelAlerta(m?.incidencia100k ?? null);
     const bloco = el("button", `mapa-bloco ${nivel.classe}`);
     bloco.type = "button";
@@ -371,6 +381,13 @@ $("restaurar-exemplo").addEventListener("click", () => {
 $("importar-csv").addEventListener("change", async (evento) => {
   const arquivo = evento.target.files?.[0];
   if (!arquivo) return;
+  // Teto ANTES de ler (auditoria 13/12): arquivo de GB estourava a
+  // memória antes da recusa do parser.
+  if (arquivo.size > 20_000_000) {
+    $("importacao-status").textContent =
+      "Importação recusada: arquivo acima do teto de 20 MB. O painel continua com os dados anteriores.";
+    return;
+  }
   const texto = await arquivo.text();
   const { linhas, rejeitadas, erro } = parseCsvDengue(texto, "importado");
   if (erro || linhas.length === 0) {

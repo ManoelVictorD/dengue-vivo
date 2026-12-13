@@ -79,7 +79,7 @@ test("fuzz projeção: dados absurdos retornam null ou projeção finita", () =>
 });
 
 test("CSV gigante acima do teto é recusado sem processar", () => {
-  const gigante = "municipio;uf;ano;mes;casos;populacao\n" + "A;MG;2026;1;1;1000\n".repeat(200001);
+  const gigante = "municipio;uf;ano;mes;casos;populacao\n" + "A;MG;2026;1;1;1000\n".repeat(400001);
   const { erro, linhas } = parseCsvDengue(gigante);
   assert.ok(erro);
   assert.equal(linhas.length, 0);

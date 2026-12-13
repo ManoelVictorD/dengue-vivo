@@ -168,3 +168,22 @@ test("validação reprova número sem fonte", () => {
   ]);
   assert.ok(problemas.length >= 2);
 });
+
+test("auditoria 13/12: ranking multi-ano anualiza e variação é ano a ano", () => {
+  const linhas = [];
+  for (const ano of [2023, 2024, 2025, 2026]) {
+    linhas.push({ municipio: "A", uf: "MG", ano, mes: 1, casos: 100, populacao: 100000 });
+  }
+  const [m] = rankingMunicipios(linhas, linhas);
+  assert.equal(m.incidencia100k, 100); // média anual, não 400
+  assert.equal(m.variacaoAnoAnteriorPct, 0); // 2026 vs 2025, não +300%
+});
+
+test("auditoria 13/12: ranking usa população máxima, não a da 1ª linha", () => {
+  const linhas = [
+    { municipio: "A", uf: "MG", ano: 2026, mes: 1, casos: 100, populacao: 5000 },
+    { municipio: "A", uf: "MG", ano: 2026, mes: 2, casos: 100, populacao: 1000000 },
+  ];
+  const [m] = rankingMunicipios(linhas, linhas);
+  assert.equal(m.incidencia100k, 20);
+});

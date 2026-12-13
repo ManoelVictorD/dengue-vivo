@@ -83,3 +83,19 @@ test("checklist de focos tem ação para cada foco", () => {
   assert.ok(FOCOS.length >= 8);
   for (const foco of FOCOS) assert.ok(foco.titulo && foco.acao.length > 20, foco.id);
 });
+
+test("auditoria 13/12: decimal 1.5 não vira 15; milhar pt-BR aceito; tetos", () => {
+  const csv = [
+    "municipio;uf;ano;mes;casos;populacao",
+    "A;MG;2026;1;1.5;100000",
+    "B;MG;2026;1;1.234;100000",
+    "C;MG;2026;1;99999999;100000",
+    "D;MG;2026;1;10;100000;extra",
+    "São Paulo;SP;2026;1;10;100000",
+    "Sao Paulo;SP;2026;1;10;100000",
+  ].join("\n");
+  const { linhas, rejeitadas } = parseCsvDengue(csv);
+  assert.equal(linhas.length, 2);
+  assert.equal(linhas[0].casos, 1234);
+  assert.equal(rejeitadas.length, 4);
+});

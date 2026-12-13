@@ -4,13 +4,18 @@
 // src/pipeline.mjs), reporta linhas rejeitadas e grava o JSON limpo.
 // Nenhuma requisição de rede: a coleta na fonte é passo documentado
 // em docs/pipeline.md, com fonte e data registrados por quem coleta.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { parseCsvDengue } from "../src/pipeline.mjs";
 
 const [entrada, saida = "data/importado.json"] = process.argv.slice(2);
 if (!entrada) {
   console.error("Uso: node scripts/ingest.mjs caminho/para/dengue.csv [saida.json]");
   process.exit(2);
+}
+// Teto ANTES de ler (auditoria 13/12).
+if (statSync(entrada).size > 20_000_000) {
+  console.error("Ingestão recusada: arquivo acima do teto de 20 MB.");
+  process.exit(1);
 }
 const { linhas, rejeitadas, erro } = parseCsvDengue(readFileSync(entrada, "utf8"), "importado");
 if (erro || linhas.length === 0) {
