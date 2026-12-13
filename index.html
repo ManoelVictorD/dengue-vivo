@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dengue Vivo — casos, incidência e projeção por município, com fonte em cada número</title>
+  <meta name="description" content="Dashboard vivo da dengue por município: casos e incidência, projeção 2027 vs. realizado com método transparente, mapa, focos e checklist de prevenção, filtros por UF, município e período. Contexto nacional real do Ministério da Saúde; série municipal de exemplo rotulada, com pipeline pronto para InfoDengue/SINAN.">
+  <!-- CSP via meta (GitHub Pages não permite header). Sem frame-ancestors aqui:
+       a diretiva só vale por header HTTP e geraria mensagem no console (A39);
+       a proteção contra framing é o frame-buster em src/app.mjs. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23F3E9D2'/%3E%3Crect x='6' y='6' width='52' height='52' fill='none' stroke='%239E2B1F' stroke-width='5'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='30' font-weight='bold' fill='%231E4634' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="masthead">
+    <div class="masthead-interno">
+      <p class="edicao">BI público · contexto nacional verificado em 13/12/2026 · fonte e data em cada número</p>
+      <h1>Dengue <span class="titulo-destaque">Vivo</span></h1>
+      <p class="subtitulo">A dengue se decide no município: onde a incidência sobe, quando o pico chega e o que dá para fazer antes dele. Aqui, casos e incidência por município, <strong>projeção 2027 ao lado do realizado</strong> — com o método escrito, porque projeção não é fato — e o checklist de focos que qualquer casa pode executar.</p>
+      <p class="aviso-exemplo" id="aviso-origem" role="note"></p>
+      <nav class="sumario" aria-label="Sumário">
+        <a href="#contexto">Contexto nacional</a>
+        <a href="#painel">Painel por município</a>
+        <a href="#mapa">Mapa vivo</a>
+        <a href="#projecao">Projeção 2027</a>
+        <a href="#prevencao">Focos e prevenção</a>
+        <a href="#dados">Dados e pipeline</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section id="contexto" class="secao">
+      <h2>1 · O Brasil real, com fonte</h2>
+      <p class="lede">Estes são números oficiais publicados pelo Ministério da Saúde em 27/11/2026. Cada cartão carrega período e link de conferência — é o chão de realidade sobre o qual o painel municipal abaixo deve ser lido.</p>
+      <div class="kpis" id="contexto-kpis"></div>
+      <p class="fonte" id="contexto-fonte"></p>
+    </section>
+
+    <section id="painel" class="secao">
+      <h2>2 · Painel por município</h2>
+      <p class="lede">Filtre por UF, município e período. Incidência é casos por 100 mil habitantes no recorte — comparar município grande com pequeno só faz sentido assim.</p>
+      <div class="filtros">
+        <div class="campo">
+          <label for="filtro-uf">UF</label>
+          <select id="filtro-uf"></select>
+        </div>
+        <div class="campo">
+          <label for="filtro-municipio">Município</label>
+          <select id="filtro-municipio"></select>
+        </div>
+        <div class="campo">
+          <label for="filtro-ano">Período (ano)</label>
+          <select id="filtro-ano"></select>
+        </div>
+        <div class="campo campo-busca">
+          <label for="filtro-busca">Buscar município</label>
+          <input id="filtro-busca" type="search" placeholder="Ex.: Belo Horizonte, São Paulo…" autocomplete="off">
+        </div>
+      </div>
+      <div class="kpis kpis-recorte">
+        <article class="kpi"><p class="kpi-valor" id="kpi-casos">—</p><p class="kpi-rotulo">casos no recorte filtrado</p><p class="fonte" data-origem></p></article>
+        <article class="kpi"><p class="kpi-valor" id="kpi-incidencia">—</p><p class="kpi-rotulo">incidência por 100 mil habitantes no recorte</p><p class="fonte" data-origem></p></article>
+        <article class="kpi"><p class="kpi-valor" id="kpi-municipios">—</p><p class="kpi-rotulo">municípios no recorte</p><p class="fonte" data-origem></p></article>
+        <article class="kpi"><p class="kpi-valor" id="kpi-pico">—</p><p class="kpi-rotulo">mês de pico no recorte</p><p class="fonte" data-origem></p></article>
+      </div>
+      <h3>Casos por mês no recorte</h3>
+      <div id="serie-grafico"></div>
+      <p id="serie-detalhe" class="detalhe" aria-live="polite"></p>
+      <h3>Ranking por incidência</h3>
+      <div class="tabela-wrap">
+        <table id="tabela-ranking">
+          <thead><tr><th>Município</th><th>UF</th><th>Casos</th><th>Incidência /100 mil</th><th>vs. ano anterior</th><th>Leitura</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="nota">A coluna “leitura” usa faixas simples deste dashboard (baixo &lt; 100; moderado &lt; 300; alto &lt; 600; muito alto ≥ 600 por 100 mil) — não é a classificação oficial de alerta do InfoDengue/Ministério da Saúde.</p>
+    </section>
+
+    <section id="mapa" class="secao">
+      <h2>3 · Mapa vivo (grade de municípios)</h2>
+      <p class="lede">Cada bloco é um município na posição aproximada do país, colorido pela incidência do ano filtrado. Clique num bloco para filtrar o painel por ele. É um mapa de grade (tile grid): legível sem biblioteca de mapa e sem requisição externa.</p>
+      <div id="mapa-grade" class="mapa" role="group" aria-label="Mapa de grade dos municípios"></div>
+      <p class="legenda"><span class="amostra baixo"></span> baixo <span class="amostra moderado"></span> moderado <span class="amostra alto"></span> alto <span class="amostra muito-alto"></span> muito alto <span class="amostra sem-dado"></span> sem dado no recorte</p>
+      <p id="mapa-detalhe" class="detalhe" aria-live="polite"></p>
+    </section>
+
+    <section id="projecao" class="secao">
+      <h2>4 · Projeção 2027 vs. realizado — método na mesa</h2>
+      <p class="lede"><strong>Projeção não é fato.</strong> O método aqui é uma referência ingênua e auditável: para cada mês de 2027, a mediana daquele mês nos anos completos disponíveis, multiplicada por uma tendência limitada (último ano completo ÷ mediana dos anos, travada entre 0,5× e 1,5×). O intervalo usa o desvio absoluto mediano dos mesmos meses. Não usa clima, Rt, sorotipo, vacinação nem nowcasting — esse é o trabalho do InfoDengue (Fiocruz/FGV). O backtest abaixo mostra quanto esse método teria errado projetando um ano já realizado.</p>
+      <div id="projecao-resumo"></div>
+      <div id="projecao-grafico"></div>
+      <p id="projecao-detalhe" class="detalhe" aria-live="polite"></p>
+      <div class="tabela-wrap">
+        <table id="tabela-projecao">
+          <thead><tr><th>Mês/2027</th><th>Base (mediana histórica)</th><th>Projeção</th><th>Intervalo</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="backtest" class="detalhe"></p>
+      <p class="fonte" data-origem></p>
+    </section>
+
+    <section id="prevencao" class="secao">
+      <h2>5 · Focos e checklist de prevenção</h2>
+      <p class="lede">A principal medida continua sendo eliminar criadouros do <em>Aedes aegypti</em> — recipientes que acumulam água, o ano todo (Ministério da Saúde, 27/11/2026). Marque o que já foi feito na sua casa; o progresso fica só nesta página, nada é enviado.</p>
+      <p class="detalhe" id="checklist-progresso" aria-live="polite"></p>
+      <ul id="checklist" class="checklist"></ul>
+      <p class="nota">Sintomas como febre, manchas na pele, dor nas articulações, na cabeça e atrás dos olhos pedem atendimento de saúde — este dashboard não diagnostica nem prescreve. Vacinação no SUS: crianças e adolescentes de 10 a 14 anos (Ministério da Saúde, 27/11/2026).</p>
+    </section>
+
+    <section id="dados" class="secao">
+      <h2>6 · Dados, fontes e pipeline para a fonte real</h2>
+      <div id="fontes-lista"></div>
+      <h3>Usar dado real nesta tela</h3>
+      <p>Importe um CSV no formato <code>municipio;uf;ano;mes;casos;populacao</code> — por exemplo, agregado da API do InfoDengue (casos notificados no SINAN por município, população IBGE) ou do SINAN/DATASUS. O arquivo é lido <strong>localmente, no seu navegador</strong>: nada sai da página. Linhas inválidas são rejeitadas e contadas, nunca viram zero silencioso. O passo a passo da coleta está em <code>docs/pipeline.md</code> no repositório, e <code>scripts/ingest.mjs</code> faz a mesma validação fora do navegador.</p>
+      <div class="filtros">
+        <div class="campo">
+          <label for="importar-csv">Importar CSV (InfoDengue/SINAN agregado)</label>
+          <input id="importar-csv" type="file" accept=".csv,text/csv">
+        </div>
+        <button type="button" id="restaurar-exemplo" class="botao botao-claro">Voltar ao dataset de exemplo</button>
+        <button type="button" id="exportar-csv" class="botao">Exportar recorte CSV</button>
+        <button type="button" id="exportar-json" class="botao botao-claro">Exportar recorte JSON</button>
+      </div>
+      <p id="importacao-status" class="detalhe" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p><strong>Dengue Vivo</strong> — dashboard público, código aberto (MIT), custo zero, sem coleta de dados: esta página não envia nada para servidor nenhum.</p>
+    <p>Segurança da informação, LGPD, IA Aplicada e Cybersecurity sem complicar — projeto de portfólio de Manoel Victor Duarte.</p>
+    <p><a href="https://github.com/ManoelVictorD/dengue-vivo">Código-fonte e dados no GitHub</a> · <a href="data/serie-exemplo.csv">CSV do dataset de exemplo</a></p>
+  </footer>
+
+  <script type="module" src="src/app.mjs"></script>
+</body>
+</html>

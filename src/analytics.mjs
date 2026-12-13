@@ -1,0 +1,262 @@
+// analytics.mjs — funções puras e testáveis do Dengue Vivo:
+// incidência, agregações, filtros, projeção transparente e exportação.
+// Nenhuma função aqui inventa número: ou agrega o que recebeu, ou
+// projeta com método escrito e intervalo — projeção nunca é fato.
+
+export function formatarNumero(valor) {
+  if (typeof valor !== "number" || !Number.isFinite(valor)) return "—";
+  return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(valor);
+}
+
+export function formatarDecimal(valor, casas = 1) {
+  if (typeof valor !== "number" || !Number.isFinite(valor)) return "—";
+  return new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: casas,
+    maximumFractionDigits: casas,
+  }).format(valor);
+}
+
+// Incidência por 100 mil habitantes. População inválida → null
+// (nunca NaN/Infinity na tela).
+export function incidencia100k(casos, populacao) {
+  if (!Number.isFinite(casos) || !Number.isFinite(populacao)) return null;
+  if (casos < 0 || populacao <= 0) return null;
+  return (casos / populacao) * 100000;
+}
+
+export function normalizarTexto(texto) {
+  return String(texto ?? "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+// Filtro UF / município / período. Valores "todas"/"todos"/"" = sem
+// filtro naquele eixo. Busca de município ignora acento e caixa.
+export function filtrar(linhas, { uf = "todas", municipio = "todos", ano = "todos", busca = "" } = {}) {
+  const lista = Array.isArray(linhas) ? linhas : [];
+  const termo = normalizarTexto(busca);
+  return lista.filter((l) => {
+    if (!l || typeof l !== "object") return false;
+    if (uf !== "todas" && l.uf !== uf) return false;
+    if (municipio !== "todos" && l.municipio !== municipio) return false;
+    if (ano !== "todos" && l.ano !== Number(ano)) return false;
+    if (termo && !normalizarTexto(l.municipio).includes(termo)) return false;
+    return true;
+  });
+}
+
+export function agregar(linhas) {
+  const lista = Array.isArray(linhas) ? linhas : [];
+  let casos = 0;
+  const municipios = new Map(); // chave municipio|uf → população (uma vez)
+  for (const l of lista) {
+    if (!l || !Number.isFinite(l.casos)) continue;
+    casos += l.casos;
+    const chave = `${l.municipio}|${l.uf}`;
+    if (Number.isFinite(l.populacao) && l.populacao > 0) {
+      municipios.set(chave, Math.max(municipios.get(chave) ?? 0, l.populacao));
+    }
+  }
+  const populacao = [...municipios.values()].reduce((a, b) => a + b, 0);
+  return {
+    casos,
+    populacao,
+    municipios: municipios.size,
+    incidencia100k: incidencia100k(casos, populacao),
+  };
+}
+
+// Série mensal somada (para o gráfico), ordenada por ano/mês.
+export function serieMensal(linhas) {
+  const mapa = new Map();
+  for (const l of Array.isArray(linhas) ? linhas : []) {
+    if (!l || !Number.isFinite(l.casos) || !Number.isInteger(l.ano) || !Number.isInteger(l.mes)) continue;
+    const chave = `${l.ano}-${String(l.mes).padStart(2, "0")}`;
+    mapa.set(chave, (mapa.get(chave) ?? 0) + l.casos);
+  }
+  return [...mapa.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([periodo, casos]) => ({ periodo, casos }));
+}
+
+// Ranking por município no recorte: casos, incidência e variação
+// vs. ano anterior (quando há ano anterior no conjunto completo).
+export function rankingMunicipios(linhas, todas = linhas) {
+  const porMunicipio = new Map();
+  for (const l of Array.isArray(linhas) ? linhas : []) {
+    if (!l || !Number.isFinite(l.casos)) continue;
+    const chave = `${l.municipio}|${l.uf}`;
+    const atual = porMunicipio.get(chave) ?? {
+      municipio: l.municipio, uf: l.uf, casos: 0, populacao: l.populacao, ano: l.ano,
+    };
+    atual.casos += l.casos;
+    atual.ano = Math.max(atual.ano ?? l.ano, l.ano);
+    porMunicipio.set(chave, atual);
+  }
+  return [...porMunicipio.values()]
+    .map((m) => ({
+      ...m,
+      incidencia100k: incidencia100k(m.casos, m.populacao),
+      variacaoAnoAnteriorPct: variacaoAnoAnterior(todas, m),
+    }))
+    .sort((a, b) => (b.incidencia100k ?? -1) - (a.incidencia100k ?? -1));
+}
+
+export function variacaoAnoAnterior(todas, { municipio, uf, ano, casos }) {
+  if (!Number.isInteger(ano)) return null;
+  const anterior = (Array.isArray(todas) ? todas : [])
+    .filter((l) => l && l.municipio === municipio && l.uf === uf && l.ano === ano - 1)
+    .reduce((soma, l) => soma + (Number.isFinite(l.casos) ? l.casos : 0), 0);
+  if (anterior <= 0 || !Number.isFinite(casos)) return null;
+  return ((casos - anterior) / anterior) * 100;
+}
+
+// ------------------------------------------------------------------
+// Projeção transparente (método escrito, nunca fato):
+//
+// Para cada mês do ano-alvo:
+//   base(mês) = mediana dos casos daquele mês nos anos históricos
+//               disponíveis (sazonalidade observada);
+//   tendência = razão entre o total do último ano completo e a
+//               mediana dos totais anuais, LIMITADA a [0,5 ; 1,5]
+//               para um ano epidêmico não explodir a projeção;
+//   projeção(mês) = base(mês) × tendência;
+//   intervalo = projeção ± desvio absoluto mediano (MAD) dos mesmos
+//               meses históricos, com piso em zero.
+// Sem pelo menos 2 anos históricos completos, retorna null — o
+// dashboard mostra "histórico insuficiente" em vez de chutar.
+// É um método ingênuo de referência (baseline), NÃO é modelo
+// epidemiológico: não usa clima, Rt, sorotipo, vacinação nem
+// nowcasting (isso é o trabalho do InfoDengue). Serve para comparar
+// "se o padrão se repetir" contra o realizado, com o erro do
+// backtest ao lado.
+// ------------------------------------------------------------------
+export function mediana(valores) {
+  const v = (Array.isArray(valores) ? valores : [])
+    .filter((x) => Number.isFinite(x))
+    .sort((a, b) => a - b);
+  if (v.length === 0) return null;
+  const meio = Math.floor(v.length / 2);
+  return v.length % 2 ? v[meio] : (v[meio - 1] + v[meio]) / 2;
+}
+
+export function projetarAno(linhas, anoAlvo) {
+  const lista = (Array.isArray(linhas) ? linhas : []).filter(
+    (l) => l && Number.isFinite(l.casos) && Number.isInteger(l.ano) && Number.isInteger(l.mes),
+  );
+  const anosCompletos = [...new Set(lista.map((l) => l.ano))]
+    .filter((ano) => ano < anoAlvo)
+    .filter((ano) => new Set(lista.filter((l) => l.ano === ano).map((l) => l.mes)).size >= 12)
+    .sort((a, b) => a - b);
+  if (anosCompletos.length < 2) return null;
+
+  const totalAno = (ano) =>
+    lista.filter((l) => l.ano === ano).reduce((s, l) => s + l.casos, 0);
+  const totais = anosCompletos.map(totalAno);
+  const ultimoTotal = totais[totais.length - 1];
+  const medianaTotais = mediana(totais);
+  if (!medianaTotais || medianaTotais <= 0) return null;
+  const tendenciaBruta = ultimoTotal / medianaTotais;
+  const tendencia = Math.min(1.5, Math.max(0.5, tendenciaBruta));
+
+  const meses = [];
+  for (let mes = 1; mes <= 12; mes += 1) {
+    const historico = anosCompletos.map(
+      (ano) => lista.filter((l) => l.ano === ano && l.mes === mes)
+        .reduce((s, l) => s + l.casos, 0),
+    );
+    const base = mediana(historico);
+    if (base === null) return null;
+    const mad = mediana(historico.map((v) => Math.abs(v - base))) ?? 0;
+    const projecao = base * tendencia;
+    meses.push({
+      mes,
+      base: Math.round(base),
+      projecao: Math.round(projecao),
+      inferior: Math.max(0, Math.round(projecao - mad * tendencia)),
+      superior: Math.round(projecao + mad * tendencia),
+    });
+  }
+  return {
+    anoAlvo,
+    anosHistoricos: anosCompletos,
+    tendencia,
+    tendenciaBruta,
+    meses,
+    total: meses.reduce((s, m) => s + m.projecao, 0),
+    totalInferior: meses.reduce((s, m) => s + m.inferior, 0),
+    totalSuperior: meses.reduce((s, m) => s + m.superior, 0),
+  };
+}
+
+// Backtest: projeta um ano já realizado usando só os anos anteriores
+// e mede o erro. É a prova honesta de quanto o método acerta/erra.
+export function backtest(linhas, anoRealizado) {
+  const projecao = projetarAno(linhas, anoRealizado);
+  if (!projecao) return null;
+  const realizado = (Array.isArray(linhas) ? linhas : [])
+    .filter((l) => l && l.ano === anoRealizado && Number.isFinite(l.casos))
+    .reduce((s, l) => s + l.casos, 0);
+  if (realizado <= 0) return null;
+  return {
+    ano: anoRealizado,
+    projetado: projecao.total,
+    realizado,
+    erroPct: ((projecao.total - realizado) / realizado) * 100,
+    dentroDoIntervalo: realizado >= projecao.totalInferior && realizado <= projecao.totalSuperior,
+  };
+}
+
+// Nível de alerta descritivo pela incidência anual (faixas simples
+// de leitura, NÃO é a classificação oficial do InfoDengue/MS).
+export function nivelAlerta(incidencia) {
+  if (!Number.isFinite(incidencia) || incidencia < 0) return { rotulo: "sem dado", classe: "sem-dado" };
+  if (incidencia < 100) return { rotulo: "baixo", classe: "baixo" };
+  if (incidencia < 300) return { rotulo: "moderado", classe: "moderado" };
+  if (incidencia < 600) return { rotulo: "alto", classe: "alto" };
+  return { rotulo: "muito alto", classe: "muito-alto" };
+}
+
+// Exportação CSV com escape anti-fórmula (célula começando com
+// =, +, -, @ ganha apóstrofo) e aspas duplicadas.
+export function celulaCsv(valor) {
+  let texto = String(valor ?? "");
+  if (/^[=+\-@\t\r]/.test(texto)) texto = `'${texto}`;
+  return `"${texto.replaceAll('"', '""')}"`;
+}
+
+export function gerarCsv(linhas) {
+  const cabecalho = "municipio;uf;ano;mes;casos;populacao;incidencia_100k;origem";
+  const corpo = (Array.isArray(linhas) ? linhas : []).map((l) => {
+    const inc = incidencia100k(l?.casos, l?.populacao);
+    return [
+      celulaCsv(l?.municipio), celulaCsv(l?.uf), l?.ano ?? "", l?.mes ?? "",
+      l?.casos ?? "", l?.populacao ?? "",
+      inc === null ? "" : inc.toFixed(2).replace(".", ","),
+      celulaCsv(l?.origem ?? ""),
+    ].join(";");
+  });
+  return [cabecalho, ...corpo].join("\n") + "\n";
+}
+
+export function gerarJson(linhas) {
+  return JSON.stringify(Array.isArray(linhas) ? linhas : [], null, 2);
+}
+
+// Validação estrutural do contexto nacional: número real sem fonte
+// com URL https e período não entra na vitrine.
+export function validarContexto(contexto) {
+  const problemas = [];
+  const ids = new Set();
+  for (const item of Array.isArray(contexto) ? contexto : []) {
+    if (!item?.id || ids.has(item.id)) problemas.push(`id ausente/duplicado: ${item?.id}`);
+    ids.add(item?.id);
+    if (!Number.isFinite(item?.valor)) problemas.push(`${item?.id}: valor não finito`);
+    if (!item?.periodo) problemas.push(`${item?.id}: sem período`);
+    if (!item?.fonte?.url?.startsWith("https://")) problemas.push(`${item?.id}: fonte sem URL https`);
+    if (!item?.fonte?.verificadoEm) problemas.push(`${item?.id}: fonte sem data de verificação`);
+  }
+  return problemas;
+}
