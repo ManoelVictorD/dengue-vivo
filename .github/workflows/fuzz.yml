@@ -1,0 +1,30 @@
+# A46 — fuzzing em CI (baseline): job dedicado roda o fuzz determinístico
+# do parser de CSV e da busca (tests/fuzz.test.js, 2000 linhas hostis por
+# rodada). O job FALHA se qualquer entrada hostil quebrar o parser ou
+# vazar linha inválida. Actions fixadas por SHA (A17), no actions.lock (A34).
+name: fuzz
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 8 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.24.0
+      - run: node --test tests/fuzz.test.js
