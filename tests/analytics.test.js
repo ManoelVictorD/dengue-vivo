@@ -187,3 +187,28 @@ test("auditoria 13/12: ranking usa população máxima, não a da 1ª linha", ()
   const [m] = rankingMunicipios(linhas, linhas);
   assert.equal(m.incidencia100k, 20);
 });
+
+// --- Auditoria 14/12 (bloco B): celulaCsv e projetarAno em escala ---
+test("celulaCsv neutraliza fórmula com espaço ou pipe inicial", () => {
+  assert.equal(celulaCsv(" =2+5"), "\"' =2+5\"");
+  assert.equal(celulaCsv("|calc"), "\"'|calc\"");
+  assert.equal(celulaCsv("\t@SUM(A1)"), "\"'\t@SUM(A1)\"");
+  assert.equal(celulaCsv("São Paulo"), "\"São Paulo\"");
+});
+
+test("projetarAno com 267 mil linhas (Brasil inteiro) completa rápido", () => {
+  const linhas = [];
+  for (let m = 0; m < 5570; m++) {
+    for (let ano = 2023; ano <= 2026; ano++) {
+      for (let mes = 1; mes <= 12; mes++) {
+        linhas.push({ municipio: `M${m}`, uf: "MG", ano, mes, casos: (m + mes) % 50, populacao: 10000 });
+      }
+    }
+  }
+  assert.equal(linhas.length, 267360);
+  const inicio = Date.now();
+  const projecao = projetarAno(linhas, 2027);
+  assert.ok(projecao);
+  assert.deepEqual(projecao.anosHistoricos, [2023, 2024, 2025, 2026]);
+  assert.ok(Date.now() - inicio < 5000, "projeção em uma passada");
+});

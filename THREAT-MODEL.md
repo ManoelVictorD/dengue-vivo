@@ -33,65 +33,64 @@ disfarçado de fato ou projeção disfarçada de previsão é dano real.
 
 ## Canary (A49)
 
-## Cobertura por catálogo de ameaças (A57–A64) — 13/12/2026
+## Cobertura por catálogo de ameaças (A57–A64) — reescrito 14/12/2026
 
-Fechamento da auditoria integral: cobertura declarada **por catálogo e por
-superfície**, nunca absoluta. Catálogos: OWASP Top10 2025/ASVS 5/API 2023/
-LLM+Agentic 2026/MCP, MITRE ATT&CK/ATLAS, CWE Top25 2025, NIST CSF2/SSDF/
-AI RMF, CIS v8.1, CISA KEV, STRIDE/LINDDUN, SLSA v1.2, LGPD/ANPD.
-Superfície deste repo: web.
-Nível ASVS (A58): L1 aplicável (estático/sem login). Achado mapeia ASVS+OWASP+CWE.
-Evidência automatizada presente: Gitleaks+TruffleHog `--results=verified,unknown` (action injeta `--fail`; repetir a flag quebra o CLI — provado em log 13/12); SBOM CycloneDX em CI; ZAP baseline agendado; fuzz em CI; uptime horário Pages (A28); console silencioso A39 em CI.
-KEV∩inventário (A60): catálogo CISA KEV 2026.12.11 (11/12/2026) × alertas
-Dependabot abertos = **0 matches** em 13/12/2026 (alertas abertos: 0).
-SLSA (A61): sem release pública binária: N/A registrado (A61); SBOM em CI cobre o inventário. LLM/agente (A59): sem LLM/agente/MCP neste repo: linhas 14–17/36–37 N/A por superfície (A59).
-Humano (A63): callback em número conhecido + dupla aprovação para mudança
-sensível; voz/vídeo/rosto não autenticam. Resposta (A64): plano em
-`INCIDENT-RESPONSE.md`; tabletop simulado registrado em 13/12/2026,
-próximo trimestral até 2027-03-13; restore drill onde houver dados
-persistentes (ver exceções/gatilhos neste documento, se houver).
-Toda vulnerabilidade, ainda que improvável, entra na matriz ou é N/A por
-superfície inexistente — probabilidade baixa nunca exclui ameaça.
+Cobertura declarada **por catálogo e por superfície**, nunca absoluta.
+Superfície real deste repo: site estático (Pages) + import/export CSV local no navegador + scripts Node de ingestão, sem backend.
+Nível ASVS (A58): L1 (estático, sem login; dado importado fica no navegador). Achado mapeia ASVS+OWASP+CWE.
+KEV∩inventário (A60): Dependabot/audit no CI são a detecção contínua;
+alerta aberto vira correção na mesma passada, nunca exceção registrada.
+SLSA (A61): sem release binária pública; SBOM/inventário e lockfiles no CI
+cobrem a procedência do que é publicado. Humano (A63): callback em número
+conhecido e dupla aprovação para mudança sensível; voz/vídeo/rosto não
+autenticam. Resposta (A64): `INCIDENT-RESPONSE.md` (ou SECURITY.md onde
+indicado) com conter/corrigir/comunicar/registrar.
+Toda vulnerabilidade, ainda que improvável, entra na matriz com
+prevenção/detecção/teste/evidência nomeados — ou N/A somente por
+superfície inexistente, nunca por improbabilidade. Canário A49 plantado
+(presença nominal neste documento/README; URL nunca acessada nem
+transcrita nesta seção). Matriz de camadas de teste (A65):
+`docs/MATRIZ-TESTES.md`.
 
 | # | Ameaça (catálogo) | Aplicação | Prevenção/detecção/teste/evidência ou motivo do N/A |
 |---|---|---|---|
-| 1 | Broken Access Control/IDOR/BOLA | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 2 | Misconfiguration/headers/CSP | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 3 | Supply chain/pacote malicioso | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 4 | Injection | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
-| 5 | XSS | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 6 | SSRF | N/A | superfície inexistente neste repo (backend/mcp) — nunca por improbabilidade |
-| 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente neste repo (auth) — nunca por improbabilidade |
-| 8 | Phishing/deepfake IA (humano) | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 9 | Segredo vazado | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 10 | Crypto fraca/JWT | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 11 | Desserialização/upload/path traversal | N/A | superfície inexistente neste repo (backend/desktop/mcp) — nunca por improbabilidade |
-| 12 | XXE/zip-slip | N/A | superfície inexistente neste repo (backend/desktop) — nunca por improbabilidade |
-| 13 | Rate limit/custo/DoS | N/A | superfície inexistente neste repo (backend/ia/mcp) — nunca por improbabilidade |
-| 14 | Prompt injection | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 16 | Tool poisoning/memória/RAG | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 17 | Vazamento prompt/PII em LLM | N/A | superfície inexistente neste repo (ia/mcp) — nunca por improbabilidade |
-| 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
-| 19 | CI/CD poisoning/PPE | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 20 | Conta bot/GitHub roubada | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 21 | KEV sem patch | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 22 | Container/K8s privilegiado | N/A | superfície inexistente neste repo (docker/k8s) — nunca por improbabilidade |
-| 23 | Cloud IAM/rede exposta | N/A | superfície inexistente neste repo (cloud/k8s) — nunca por improbabilidade |
-| 24 | IoT credencial/OTA/debug | N/A | superfície inexistente neste repo (iot) — nunca por improbabilidade |
-| 25 | Mobile storage/pinning | N/A | superfície inexistente neste repo (mobile) — nunca por improbabilidade |
-| 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente neste repo (desktop) — nunca por improbabilidade |
-| 27 | Insider/offboarding | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 28 | Físico: tela/dispositivo | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 29 | Privacidade/LGPD/RIPD | N/A | superfície inexistente neste repo (auth/backend/dados) — nunca por improbabilidade |
-| 30 | Webhook replay/pagamento | N/A | superfície inexistente neste repo (pagamento) — nunca por improbabilidade |
-| 31 | Race/TOCTOU | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 32 | DNS takeover/email spoof | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 33 | Localhost/dev server exposto | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 34 | Extensão editor/navegador maliciosa | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 35 | Malware que chama LLM/agente atacante | aplicável | controles da baseline + evidência em CI (ver acima) |
-| 36 | Data poisoning/backdoor | N/A | superfície inexistente neste repo (ia/ml) — nunca por improbabilidade |
-| 37 | Roubo de modelo/inferência | N/A | superfície inexistente neste repo (ia) — nunca por improbabilidade |
-| 38 | Backup/ransomware/restore | N/A | superfície inexistente neste repo (backend/dados) — nunca por improbabilidade |
-| 39 | Log forjado/ausente | N/A | superfície inexistente neste repo (auth/backend) — nunca por improbabilidade |
-| 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |
+| 1 | Broken Access Control/IDOR/BOLA | N/A | superfície inexistente: sem backend/contas/objetos de terceiros |
+| 2 | Misconfiguration/headers/CSP | aplicável | CSP `connect-src 'none'` (`index.html`), frame-buster em `src/app.mjs`, console silencioso A39 em `ci.yml`, ZAP (`zap.yml`); teste trava ausência de frame-ancestors na meta (`tests/security.test.js`) |
+| 3 | Supply chain/pacote malicioso | aplicável | zero dependência de runtime; `package-lock.json` + `npm ci`, audit/Socket (`socket.yml`), Dependabot, dependency review |
+| 4 | Injection | aplicável | fórmula de planilha no CSV exportado neutralizada em `analytics.celulaCsv` (`^\s*[=+\-@|]`, teste de regressão); sem SQL/shell com dado importado |
+| 5 | XSS | aplicável | render só `textContent`/`createElement` (`src/app.mjs`), CSP sem inline; município importado nunca vira HTML (teste em `security.test.js`) |
+| 6 | SSRF | N/A | superfície inexistente: nenhuma requisição de rede a partir da página (`connect-src 'none'`); scripts de ingestão leem arquivo local |
+| 7 | Auth quebrada/credential stuffing | N/A | superfície inexistente: sem login/sessão/credencial |
+| 8 | Phishing/deepfake IA (humano) | aplicável | exemplo sintético rotulado em tela/README/código (`src/data.mjs`), projeção com método+intervalo+backtest — não se disfarça de fato oficial |
+| 9 | Segredo vazado | aplicável | sem segredo no repo; Gitleaks+TruffleHog (`secret-scan.yml`), pre-commit, canário A49 (presença nominal) |
+| 10 | Crypto fraca/JWT | N/A | superfície inexistente: sem cripto/JWT próprios; transporte é o HTTPS do Pages |
+| 11 | Desserialização/upload/path traversal | aplicável | import CSV local com teto de arquivo 20 MB antes da leitura e 400 mil linhas no parser (`src/pipeline.mjs`, `src/app.mjs`), validação de fronteiras com teste; sem upload para servidor |
+| 12 | XXE/zip-slip | N/A | superfície inexistente: sem XML nem extração de arquivo compactado |
+| 13 | Rate limit/custo/DoS | aplicável | tetos de render: ranking 200, mapa 200 blocos, select 500 opções (`src/app.mjs`), debounce de 150 ms na busca, `projetarAno` em uma passada com teste de 267 mil linhas (`tests/analytics.test.js`) |
+| 14 | Prompt injection | N/A | superfície inexistente: sem LLM/agente/MCP |
+| 15 | Excessive agency/tool misuse MCP | N/A | superfície inexistente: sem MCP/tools |
+| 16 | Tool poisoning/memória/RAG | N/A | superfície inexistente: sem MCP/memória/RAG |
+| 17 | Vazamento prompt/PII em LLM | N/A | superfície inexistente: sem LLM; CSV importado não sai do navegador |
+| 18 | Modelo ML malicioso/pickle | N/A | superfície inexistente: sem modelo ML carregado; projeção é fórmula transparente em `analytics.projetarAno` |
+| 19 | CI/CD poisoning/PPE | aplicável | Actions por SHA + `actions.lock` verificado, permissões mínimas, sem `pull_request_target` nem texto de PR/issue em `run:` (`.github/workflows/ci.yml`); detecção: zizmor/Scorecard no CI |
+| 20 | Conta bot/GitHub roubada | aplicável | conta do mantenedor com passkey, branch protection, canário A49 |
+| 21 | KEV sem patch | aplicável | Dependabot + audit/Socket no CI; devDependency do console-check atualizada via PR do Dependabot |
+| 22 | Container/K8s privilegiado | N/A | superfície inexistente: sem container/Kubernetes |
+| 23 | Cloud IAM/rede exposta | N/A | superfície inexistente: sem cloud própria; Pages estático |
+| 24 | IoT credencial/OTA/debug | N/A | superfície inexistente: sem firmware/IoT |
+| 25 | Mobile storage/pinning | N/A | superfície inexistente: sem app mobile (web responsiva apenas) |
+| 26 | Desktop auto-update/segredo binário | N/A | superfície inexistente: sem desktop/auto-update |
+| 27 | Insider/offboarding | aplicável | mantenedor único, CODEOWNERS + branch protection |
+| 28 | Físico: tela/dispositivo | aplicável | dado importado vive na sessão do navegador do visitante; risco físico é do aparelho dele |
+| 29 | Privacidade/LGPD/RIPD | aplicável | LGPD: sem coleta/analytics; CSV importado é processado localmente e exportado só por ação do usuário; contexto nacional é dado público com fonte+data |
+| 30 | Webhook replay/pagamento | N/A | superfície inexistente: sem webhook/pagamento |
+| 31 | Race/TOCTOU | aplicável | sem escrita compartilhada; import substitui o dataset da sessão de forma síncrona após validação completa |
+| 32 | DNS takeover/email spoof | aplicável | Pages sem domínio próprio; fontes oficiais linkadas em https (`src/data.mjs`) |
+| 33 | Localhost/dev server exposto | aplicável | `scripts/serve.mjs` só loopback, com host check, bloqueio de dotfiles e realpath dentro da raiz (teste de segurança) |
+| 34 | Extensão editor/navegador maliciosa | aplicável | página sem recurso externo; extensão maliciosa não ganha vetor novo além do navegador do visitante |
+| 35 | Malware que chama LLM/agente atacante | N/A | superfície inexistente: sem LLM/agente para malware chamar |
+| 36 | Data poisoning/backdoor | aplicável | números do contexto nacional validados estruturalmente (fonte https+período) em `analytics.validarContexto`; exemplo rotulado não contamina o real |
+| 37 | Roubo de modelo/inferência | N/A | superfície inexistente: sem modelo para roubar |
+| 38 | Backup/ransomware/restore | aplicável | sem persistência: restore = git + `npm ci`; dado importado é do usuário, exportável em CSV/JSON |
+| 39 | Log forjado/ausente | aplicável | sem log de usuário; erros de importação em tela com motivo e linha, sem vazar conteúdo do arquivo |
+| 40 | Licença/acessibilidade/performance | aplicável | MIT; tabela/gráfico com texto acessível; performance com tetos da linha 13; matriz em `docs/MATRIZ-TESTES.md` |

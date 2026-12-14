@@ -57,6 +57,7 @@ Site 100% estático, zero dependência de runtime, sem build e sem coleta de dad
 ```bash
 node scripts/serve.mjs 4173   # http://127.0.0.1:4173/
 npm test                      # testes (node:test)
+npm ci  # instala as devDependencies (playwright-core) do lockfile
 npm run console-check         # A39: console do navegador totalmente silencioso
 npm run export-data           # regenera data/ a partir de src/data.mjs
 node scripts/ingest.mjs dengue.csv   # valida CSV real e grava data/importado.json
@@ -95,3 +96,6 @@ MIT — veja [LICENSE](LICENSE). Os dados oficiais pertencem às fontes citadas;
 ---
 
 Segurança da informação, LGPD, IA Aplicada, Dados, Cloud e Cybersecurity sem complicar — projeto de portfólio de Manoel Victor Duarte.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).

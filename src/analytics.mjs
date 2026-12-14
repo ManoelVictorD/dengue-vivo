@@ -170,19 +170,29 @@ export function mediana(valores) {
 }
 
 export function projetarAno(linhas, anoAlvo) {
-  const lista = (Array.isArray(linhas) ? linhas : []).filter(
-    (l) => l && Number.isFinite(l.casos) && Number.isInteger(l.ano)
-      && Number.isInteger(l.mes) && l.mes >= 1 && l.mes <= 12,
-  );
-  const anosCompletos = [...new Set(lista.map((l) => l.ano))]
-    .filter((ano) => ano < anoAlvo)
-    .filter((ano) => new Set(lista.filter((l) => l.ano === ano).map((l) => l.mes)).size >= 12)
+  // Uma passada só (auditoria 14/12): agrega ano -> {meses presentes,
+  // total, casos por mês}. Antes refiltrava a lista inteira por ano,
+  // por total e por mês×ano (centenas de passadas em 267 mil linhas).
+  const porAno = new Map();
+  for (const l of Array.isArray(linhas) ? linhas : []) {
+    if (!l || !Number.isFinite(l.casos) || !Number.isInteger(l.ano)
+        || !Number.isInteger(l.mes) || l.mes < 1 || l.mes > 12 || l.ano >= anoAlvo) continue;
+    let agg = porAno.get(l.ano);
+    if (!agg) {
+      agg = { mesesPresentes: new Set(), total: 0, porMes: new Array(13).fill(0) };
+      porAno.set(l.ano, agg);
+    }
+    agg.mesesPresentes.add(l.mes);
+    agg.total += l.casos;
+    agg.porMes[l.mes] += l.casos;
+  }
+  const anosCompletos = [...porAno.entries()]
+    .filter(([, agg]) => agg.mesesPresentes.size >= 12)
+    .map(([ano]) => ano)
     .sort((a, b) => a - b);
   if (anosCompletos.length < 2) return null;
 
-  const totalAno = (ano) =>
-    lista.filter((l) => l.ano === ano).reduce((s, l) => s + l.casos, 0);
-  const totais = anosCompletos.map(totalAno);
+  const totais = anosCompletos.map((ano) => porAno.get(ano).total);
   const ultimoTotal = totais[totais.length - 1];
   const medianaTotais = mediana(totais);
   if (!medianaTotais || medianaTotais <= 0) return null;
@@ -191,10 +201,7 @@ export function projetarAno(linhas, anoAlvo) {
 
   const meses = [];
   for (let mes = 1; mes <= 12; mes += 1) {
-    const historico = anosCompletos.map(
-      (ano) => lista.filter((l) => l.ano === ano && l.mes === mes)
-        .reduce((s, l) => s + l.casos, 0),
-    );
+    const historico = anosCompletos.map((ano) => porAno.get(ano).porMes[mes]);
     const base = mediana(historico);
     if (base === null) return null;
     const mad = mediana(historico.map((v) => Math.abs(v - base))) ?? 0;
@@ -251,7 +258,9 @@ export function nivelAlerta(incidencia) {
 // =, +, -, @ ganha apóstrofo) e aspas duplicadas.
 export function celulaCsv(valor) {
   let texto = String(valor ?? "");
-  if (/^[=+\-@\t\r]/.test(texto)) texto = `'${texto}`;
+  // Anti-fórmula inclusive com espaço/pipe inicial (auditoria 14/12):
+  // planilha que faz trim executaria " =2+5"; "|" também é gatilho legado.
+  if (/^\s*[=+\-@|]/.test(texto)) texto = `'${texto}`;
   return `"${texto.replaceAll('"', '""')}"`;
 }
 

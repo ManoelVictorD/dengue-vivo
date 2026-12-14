@@ -38,15 +38,31 @@ function el(tag, classe, texto) {
   return node;
 }
 
-function preencherSelect(select, valores, rotuloTodos) {
+// Tetos de render (auditoria 14/12): importar o Brasil inteiro
+// (5.570 municípios) não pode criar milhares de nós a cada tecla.
+const MAXIMO_BLOCOS_MAPA = 200;
+const MAXIMO_OPCOES_SELECT = 500;
+
+function preencherSelect(select, valores, rotuloTodos, selecionado) {
   select.replaceChildren();
   const todos = el("option", "", rotuloTodos);
   todos.value = rotuloTodos === "Todas as UFs" ? "todas" : "todos";
   select.append(todos);
-  for (const valor of valores) {
+  let visiveis = valores.slice(0, MAXIMO_OPCOES_SELECT);
+  // O valor já selecionado nunca some do select por causa do teto.
+  if (selecionado && valores.includes(selecionado) && !visiveis.includes(selecionado)) {
+    visiveis = [...visiveis.slice(0, MAXIMO_OPCOES_SELECT - 1), selecionado];
+  }
+  for (const valor of visiveis) {
     const opcao = el("option", "", String(valor));
     opcao.value = String(valor);
     select.append(opcao);
+  }
+  if (valores.length > visiveis.length) {
+    const aviso = el("option", "",
+      `… mostrando ${visiveis.length} de ${formatarNumero(valores.length)} — refine pela UF ou pela busca`);
+    aviso.disabled = true;
+    select.append(aviso);
   }
 }
 
@@ -184,7 +200,8 @@ function renderMapa() {
   const recorteAno = ano === "todos" ? dados : dados.filter((l) => l.ano === Number(ano));
   const ranking = rankingMunicipios(recorteAno, dados);
   const porChave = new Map(ranking.map((m) => [JSON.stringify([m.municipio, m.uf]), m]));
-  const chaves = [...new Set([...posicoes.keys(), ...porChave.keys()])];
+  const todasChaves = [...new Set([...porChave.keys(), ...posicoes.keys()])];
+  const chaves = todasChaves.slice(0, MAXIMO_BLOCOS_MAPA);
 
   for (const chave of chaves) {
     const m = porChave.get(chave);
@@ -213,7 +230,12 @@ function renderMapa() {
     });
     grade.append(bloco);
   }
-  if (!$("mapa-detalhe").textContent) {
+  if (todasChaves.length > chaves.length) {
+    $("mapa-detalhe").textContent =
+      `Mapa mostrando os ${chaves.length} municípios de maior incidência de ` +
+      `${formatarNumero(todasChaves.length)} no recorte — refine o filtro para ver os demais. ` +
+      "Clique num bloco para filtrar o painel pelo município.";
+  } else if (!$("mapa-detalhe").textContent) {
     $("mapa-detalhe").textContent = "Clique num bloco para filtrar o painel pelo município.";
   }
 }
@@ -334,7 +356,7 @@ function atualizarMunicipios() {
     dados.filter((l) => uf === "todas" || l.uf === uf).map((l) => l.municipio),
   )].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const anterior = $("filtro-municipio").value;
-  preencherSelect($("filtro-municipio"), municipios, "Todos os municípios");
+  preencherSelect($("filtro-municipio"), municipios, "Todos os municípios", anterior);
   if (municipios.includes(anterior)) $("filtro-municipio").value = anterior;
 }
 
@@ -365,7 +387,13 @@ function aplicarOrigem() {
 $("filtro-uf").addEventListener("change", () => { atualizarMunicipios(); renderPainel(); });
 $("filtro-municipio").addEventListener("change", renderPainel);
 $("filtro-ano").addEventListener("change", renderPainel);
-$("filtro-busca").addEventListener("input", renderPainel);
+let buscaTimer = null;
+$("filtro-busca").addEventListener("input", () => {
+  // Debounce: renderizar o painel inteiro a cada tecla congela com
+  // import grande; 150 ms depois da última tecla basta.
+  clearTimeout(buscaTimer);
+  buscaTimer = setTimeout(renderPainel, 150);
+});
 $("exportar-csv").addEventListener("click", () =>
   baixar("dengue-vivo-recorte.csv", gerarCsv(filtrar(dados, filtrosAtuais())), "text/csv;charset=utf-8"));
 $("exportar-json").addEventListener("click", () =>
