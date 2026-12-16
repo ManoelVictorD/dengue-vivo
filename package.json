@@ -12,9 +12,13 @@
     "serve": "node scripts/serve.mjs 4173",
     "console-check": "node scripts/console-check.mjs",
     "export-data": "node scripts/export-data.mjs",
-    "ingest": "node scripts/ingest.mjs"
+    "ingest": "node scripts/ingest.mjs",
+    "test:coverage": "node --experimental-test-coverage --test-coverage-include='src/analytics.mjs' --test-coverage-include='src/pipeline.mjs' --test-coverage-include='src/data.mjs' --test-coverage-lines=99 --test-coverage-branches=95 --test-coverage-functions=100 --test tests/*.test.js",
+    "test:mutation": "stryker run",
+    "test:ui": "node scripts/elevacao-ui.mjs"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
     "playwright-core": "^1.55.0"
   }
 }

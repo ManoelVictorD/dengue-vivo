@@ -50,7 +50,7 @@ jobs:
           node --check scripts/console-check.mjs
 
       - name: Testes (node:test)
-        run: npm test
+        run: npm run test:coverage
 
   audit:
     name: Auditoria de dependências
