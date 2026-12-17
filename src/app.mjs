@@ -442,4 +442,4 @@ atualizarFiltros();
 renderPainel();
 renderChecklist();
 renderFontes();
-document.querySelector("[data-estado=\"carregando\"]")?.remove();
+document.querySelector?.("[data-estado=\"carregando\"]")?.remove();
