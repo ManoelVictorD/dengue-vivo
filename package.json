@@ -15,11 +15,20 @@
     "ingest": "node scripts/ingest.mjs",
     "test:coverage": "node --experimental-test-coverage --test-coverage-include='src/analytics.mjs' --test-coverage-include='src/pipeline.mjs' --test-coverage-include='src/data.mjs' --test-coverage-lines=99 --test-coverage-branches=95 --test-coverage-functions=100 --test tests/*.test.js",
     "test:mutation": "stryker run",
-    "test:ui": "node scripts/elevacao-ui.mjs"
+    "test:ui": "node scripts/qa-visual.mjs",
+    "qa:visual": "node scripts/qa-visual.mjs",
+    "lint": "eslint src scripts tests",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@stryker-mutator/core": "^10.1.1",
-    "playwright-core": "^1.55.0"
+    "playwright-core": "^1.55.0",
+    "axe-core": "4.14.1",
+    "pngjs": "7.0.0",
+    "eslint": "9.39.1",
+    "@eslint/js": "9.39.1",
+    "globals": "16.5.0",
+    "typescript": "5.9.3"
   },
   "overrides": {
     "qs": "^6.16.1",

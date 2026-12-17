@@ -65,7 +65,7 @@ export function parseCsvDengue(texto, origem = "importado") {
   if (texto.length > MAX_CARACTERES) {
     return { linhas: [], rejeitadas: [], erro: "arquivo acima do teto de tamanho" };
   }
-  const brutas = texto.replace(/^﻿/, "").split(/\r\n|\r|\n/).filter((l) => l.trim() !== "");
+  const brutas = texto.replace(/^\uFEFF/, "").split(/\r\n|\r|\n/).filter((l) => l.trim() !== "");
   if (brutas.length < 2) return { linhas: [], rejeitadas: [], erro: "sem linhas de dados" };
   if (brutas.length - 1 > MAX_LINHAS) {
     return { linhas: [], rejeitadas: [], erro: "linhas acima do teto" };

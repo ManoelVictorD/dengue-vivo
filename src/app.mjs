@@ -214,12 +214,13 @@ function renderMapa() {
       bloco.style.gridColumn = String(pos.x);
       bloco.style.gridRow = String(pos.y);
     }
-    bloco.append(
-      el("span", "", uf),
-      el("small", "", m?.incidencia100k == null ? "—" : formatarDecimal(m.incidencia100k, 0)),
-    );
+    const rotuloUf = el("span", "", uf);
+    rotuloUf.setAttribute("aria-hidden", "true");
+    const rotuloIncidencia = el("small", "", m?.incidencia100k == null ? "—" : formatarDecimal(m.incidencia100k, 0));
+    rotuloIncidencia.setAttribute("aria-hidden", "true");
+    bloco.append(rotuloUf, rotuloIncidencia);
     bloco.title = `${municipio} (${uf})`;
-    bloco.setAttribute("aria-label", `${municipio}, ${uf}: incidência ${m?.incidencia100k == null ? "sem dado" : formatarDecimal(m.incidencia100k)} por 100 mil`);
+    bloco.setAttribute("aria-label", `${uf}${m?.incidencia100k == null ? "—" : formatarDecimal(m.incidencia100k, 0)} — ${municipio}, ${uf}: incidência ${m?.incidencia100k == null ? "sem dado" : formatarDecimal(m.incidencia100k)} por 100 mil`);
     bloco.addEventListener("click", () => {
       $("filtro-uf").value = uf;
       atualizarMunicipios();
@@ -441,3 +442,4 @@ atualizarFiltros();
 renderPainel();
 renderChecklist();
 renderFontes();
+document.querySelector("[data-estado=\"carregando\"]")?.remove();

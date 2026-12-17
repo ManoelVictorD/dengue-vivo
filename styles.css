@@ -12,7 +12,7 @@
   --linha: #d8c9a3;
   --baixo: #7fae8b;
   --moderado: #d9b45b;
-  --alto: #c96a35;
+  --alto: #9c4a1e; /* contraste AA com texto branco (axe 17/12) */
   --muito-alto: #9e2b1f;
 }
 * { box-sizing: border-box; }
@@ -76,11 +76,11 @@ th, td { border: 1px solid var(--linha); padding: 0.45rem 0.6rem; text-align: le
 th { background: var(--verde); color: #fff; }
 td.numero, th.numero { text-align: right; font-family: "Courier New", monospace; }
 .selo { display: inline-block; padding: 0.05rem 0.5rem; border-radius: 999px; color: #fff; font-size: 0.82rem; font-weight: bold; }
-.selo.baixo, .amostra.baixo { background: var(--baixo); }
+.selo.baixo, .amostra.baixo { background: var(--baixo); color: var(--tinta); }
 .selo.moderado, .amostra.moderado { background: var(--moderado); color: var(--tinta); }
 .selo.alto, .amostra.alto { background: var(--alto); }
 .selo.muito-alto, .amostra.muito-alto { background: var(--muito-alto); }
-.selo.sem-dado, .amostra.sem-dado { background: #b9ac8f; }
+.selo.sem-dado, .amostra.sem-dado { background: #b9ac8f; color: var(--tinta); }
 .mapa { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.45rem; max-width: 760px; }
 .mapa-bloco {
   aspect-ratio: 1; border: 2px solid rgba(43, 33, 24, 0.35); cursor: pointer;
@@ -88,7 +88,7 @@ td.numero, th.numero { text-align: right; font-family: "Courier New", monospace;
   display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.2rem;
 }
 .mapa-bloco small { font-family: "Courier New", monospace; font-weight: normal; }
-.mapa-bloco.baixo { background: var(--baixo); }
+.mapa-bloco.baixo { background: var(--baixo); color: var(--tinta); }
 .mapa-bloco.moderado { background: var(--moderado); color: var(--tinta); }
 .mapa-bloco.alto { background: var(--alto); }
 .mapa-bloco.muito-alto { background: var(--muito-alto); }
@@ -108,4 +108,36 @@ a { color: var(--tijolo); }
   .barra-linha { grid-template-columns: 4.6rem 1fr 4.4rem; }
   .mapa { grid-template-columns: repeat(10, minmax(0, 1fr)); }
   .mapa-bloco { font-size: 0.58rem; }
+}
+
+/* Estado carregando (boot): skeleton com a identidade do projeto,
+   visível enquanto o JavaScript carrega — sem tela branca, sem salto
+   de layout. Some quando o app monta. */
+.estado-carregando {
+  margin: 1rem auto; border-radius: 14px; display: grid; place-items: center;
+  background: #faf3df; color: #2b2118; font-family: system-ui, sans-serif;
+  padding: 2rem 1rem; box-sizing: border-box;
+}
+.estado-carregando .cartao {
+  width: min(26rem, 100%); text-align: center;
+}
+.estado-carregando .anel {
+  width: 3rem; height: 3rem; margin: 0 auto 1.25rem; border-radius: 50%;
+  border: 4px solid color-mix(in srgb, #9e2b1f 25%, transparent);
+  border-top-color: #9e2b1f;
+  animation: estado-girar 0.9s linear infinite;
+}
+.estado-carregando p { font-weight: 700; letter-spacing: 0.01em; margin: 0 0 1.25rem; }
+.estado-carregando .barra {
+  height: 0.85rem; border-radius: 18px; margin: 0.6rem auto;
+  background: linear-gradient(90deg, color-mix(in srgb, #2b2118 14%, transparent) 25%, color-mix(in srgb, #2b2118 30%, transparent) 50%, color-mix(in srgb, #2b2118 14%, transparent) 75%);
+  background-size: 200% 100%; animation: estado-pulso 1.4s ease-in-out infinite;
+}
+.estado-carregando .barra:nth-child(3) { width: 82%; }
+.estado-carregando .barra:nth-child(4) { width: 64%; }
+.estado-carregando .barra:nth-child(5) { width: 44%; }
+@keyframes estado-girar { to { transform: rotate(360deg); } }
+@keyframes estado-pulso { 0% { background-position: 120% 0; } 100% { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .estado-carregando .anel, .estado-carregando .barra { animation: none; }
 }

@@ -34,6 +34,7 @@
   </header>
 
   <main id="conteudo">
+    <div class="estado-carregando" data-estado="carregando" role="status" aria-busy="true" aria-label="Carregando a folha de campo da dengue…"><div class="cartao"><div class="anel" aria-hidden="true"></div><p>Carregando a folha de campo da dengue…</p><div class="barra" aria-hidden="true"></div><div class="barra" aria-hidden="true"></div><div class="barra" aria-hidden="true"></div></div></div>
     <section id="contexto" class="secao">
       <h2>1 · O Brasil real, com fonte</h2>
       <p class="lede">Estes são números oficiais publicados pelo Ministério da Saúde em 27/11/2026. Cada cartão carrega período e link de conferência — é o chão de realidade sobre o qual o painel municipal abaixo deve ser lido.</p>
@@ -72,7 +73,7 @@
       <div id="serie-grafico"></div>
       <p id="serie-detalhe" class="detalhe" aria-live="polite"></p>
       <h3>Ranking por incidência</h3>
-      <div class="tabela-wrap">
+      <div class="tabela-wrap" tabindex="0" role="region" aria-label="Tabela rolável">
         <table id="tabela-ranking">
           <thead><tr><th>Município</th><th>UF</th><th>Casos</th><th>Incidência /100 mil</th><th>vs. ano anterior</th><th>Leitura</th></tr></thead>
           <tbody></tbody>
@@ -95,7 +96,7 @@
       <div id="projecao-resumo"></div>
       <div id="projecao-grafico"></div>
       <p id="projecao-detalhe" class="detalhe" aria-live="polite"></p>
-      <div class="tabela-wrap">
+      <div class="tabela-wrap" tabindex="0" role="region" aria-label="Tabela rolável">
         <table id="tabela-projecao">
           <thead><tr><th>Mês/2027</th><th>Base (mediana histórica)</th><th>Projeção</th><th>Intervalo</th></tr></thead>
           <tbody></tbody>

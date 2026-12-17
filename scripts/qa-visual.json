@@ -1,0 +1,38 @@
+{
+  "dir": ".",
+  "base": "/",
+  "toolsDir": ".",
+  "baseline": "tests/visual/baseline-desktop.png",
+  "maxDiffRatio": 0.045,
+  "estados": {
+    "carregando": {
+      "atrasarPadrao": "**/*.mjs"
+    },
+    "vazio": {
+      "passos": [
+        {
+          "preencherSeletor": "#filtro-busca",
+          "valor": "xyzzy-inexistente"
+        },
+        {
+          "aguardarMs": 600
+        },
+        {
+          "esperaTexto": "Nenhum município no recorte|Sem dados no recorte"
+        }
+      ]
+    },
+    "erro": {
+      "passos": [
+        {
+          "enviarArquivo": "#importar-csv",
+          "nomeArquivo": "ruim.csv",
+          "conteudoArquivo": "lixo\n1\n"
+        },
+        {
+          "esperaTexto": "Importação recusada"
+        }
+      ]
+    }
+  }
+}
