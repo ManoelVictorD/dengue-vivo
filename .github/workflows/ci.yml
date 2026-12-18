@@ -12,6 +12,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 # Permissões mínimas no nível do workflow: as escritas vivem nos jobs
 # que precisam delas (zizmor: excessive-permissions quando ficam no topo).
@@ -39,7 +42,7 @@ jobs:
         run: node scripts/performance-budget.mjs
 
       - name: Instalar dependências (npm)
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Checar sintaxe (node --check)
         run: |
@@ -197,7 +200,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Gerar SBOM (CycloneDX)
         run: npm sbom --sbom-format cyclonedx > sbom.cdx.json
@@ -245,7 +248,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependências (npm)
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # A39 — o console tem que estar TOTALMENTE silencioso (zero
       # mensagens de qualquer nível). O script sobe o site e o abre no
@@ -298,7 +301,7 @@ jobs:
         with:
           node-version: 24.24.0
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --ignore-scripts
       - name: Confirmar Chrome do runner
         run: google-chrome --version || chromium --version || chromium-browser --version
       - name: QA visual (axe, 3 viewports, console-zero, regressão visual, estados)
@@ -320,7 +323,7 @@ jobs:
         with:
           node-version: "24.24.0"
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Lint e tipos reais (A107)
         run: |
           npm run lint

@@ -1,5 +1,10 @@
 # Changelog — Dengue Vivo
 
+## [Não publicado]
+
+### Adicionado
+- Elevações ESP-01–21 aplicadas (especialistas 2026-12-18): documentação de produto/arquitetura/privacidade/SLO/rollback, release fechada com SBOM e atestação, acessibilidade de teclado, lint/format reais e dependências vigiadas.
+
 ## 1.0.0 — 2026-12-13
 
 - Dashboard vivo da dengue por município: contexto nacional real do
