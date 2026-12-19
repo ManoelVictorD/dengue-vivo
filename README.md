@@ -4,6 +4,10 @@ Dashboard vivo da dengue por município — casos, incidência, **projeção 202
 
 **Demo ao vivo:** https://manoelvictord.github.io/dengue-vivo/
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual/baseline-desktop.png)
+
 ## A dor
 
 Quem decide onde agir contra a dengue — gestor municipal, agente de endemias, morador — precisa responder três perguntas: onde a incidência está subindo, quando o pico costuma chegar e o que fazer antes dele. Os dados existem (SINAN, InfoDengue), mas chegam em boletim nacional, planilha de semana epidemiológica ou painel que exige treinamento. Este dashboard coloca o município no centro, com leitura simples — e sem inventar número: o que é oficial vem rotulado com fonte, o que é exemplo vem rotulado como exemplo, e o que é projeção vem com método, intervalo e o erro que o método já cometeu.
