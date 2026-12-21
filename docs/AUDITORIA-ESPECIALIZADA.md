@@ -60,3 +60,10 @@ inventado nesta passada focada em layout.
 | AUD-07 full-stack integração | PASSA (mantido) | Fluxo principal intacto na captura local. |
 | AUD-08 arsenal/referências | PASSA (mantido) | Correção segue A149 (matriz de larguras) sem molde novo. |
 | AUD-09 cético independente | PASSA | Re-medição pós-correção nas 5 larguras contra o erro nomeado; nenhum culpado fora de contêiner rolável. |
+
+Adendo AUD-04 CLS (2026-12-21): CLS local sem interceptação confirmado
+desktop 0,077, tablet 0,407, mobile 0,119. Causas: aviso de origem e
+KPIs de contexto vazios preenchidos pelo JS e skeleton de carregamento
+no fluxo. Correção: aviso, KPIs e fonte pré-renderizados no HTML e
+skeleton como overlay fixo fora do fluxo. CLS local após: 0 nos três
+tamanhos (1440/768/390, rolagem até o fim). AUD-04 PASSA.

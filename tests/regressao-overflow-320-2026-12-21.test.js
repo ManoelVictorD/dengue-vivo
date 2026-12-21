@@ -18,3 +18,10 @@ test("tabela rola só no contêiner focável e nomeado", () => {
   assert.match(css, /\.tabela-wrap \{ overflow-x: auto; max-width: 100%; min-width: 0; \}/);
   assert.match(html, /class="tabela-wrap" tabindex="0" role="region" aria-label="Tabela rolável"/);
 });
+
+test("CLS: aviso e KPIs de contexto pré-renderizados, skeleton fora do fluxo", () => {
+  assert.match(html, /id="aviso-origem" role="note">Dataset de EXEMPLO/);
+  assert.match(html, /id="contexto-kpis"><article class="kpi"><p class="kpi-valor">489,1 mil/);
+  assert.match(html, /id="contexto-fonte">Conferir na fonte:/);
+  assert.match(css, /\.estado-carregando \{\n  \/\* Overlay fixo[^}]*position: fixed; inset: 0;/);
+});

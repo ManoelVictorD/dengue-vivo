@@ -114,7 +114,8 @@ a { color: var(--tijolo); }
    visível enquanto o JavaScript carrega — sem tela branca, sem salto
    de layout. Some quando o app monta. */
 .estado-carregando {
-  margin: 1rem auto; border-radius: 14px; display: grid; place-items: center;
+  /* Overlay fixo: fora do fluxo, remover não desloca o conteúdo (CLS). */
+  position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
   background: #faf3df; color: #2b2118; font-family: system-ui, sans-serif;
   padding: 2rem 1rem; box-sizing: border-box;
 }
