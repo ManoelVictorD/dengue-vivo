@@ -70,7 +70,7 @@ select, input[type="search"], input[type="file"] {
 .barra.projecao { background: repeating-linear-gradient(45deg, var(--verde-claro), var(--verde-claro) 6px, var(--verde) 6px, var(--verde) 12px); }
 .barra-valor { font-family: "Courier New", monospace; text-align: right; }
 .detalhe { background: var(--areia-clara); border-left: 5px solid var(--tijolo); padding: 0.7rem 1rem; min-height: 2.6rem; }
-.tabela-wrap { overflow-x: auto; }
+.tabela-wrap { overflow-x: auto; max-width: 100%; min-width: 0; }
 table { border-collapse: collapse; width: 100%; background: var(--areia-clara); }
 th, td { border: 1px solid var(--linha); padding: 0.45rem 0.6rem; text-align: left; }
 th { background: var(--verde); color: #fff; }
@@ -101,7 +101,7 @@ td.numero, th.numero { text-align: right; font-family: "Courier New", monospace;
 .checklist input { width: 1.2rem; height: 1.2rem; accent-color: var(--tijolo); flex: none; margin-top: 0.2rem; }
 .checklist .feito { opacity: 0.65; }
 .checklist .feito strong { text-decoration: line-through; }
-code { font-family: "Courier New", monospace; background: rgba(30, 70, 52, 0.12); padding: 0.05rem 0.3rem; }
+code { font-family: "Courier New", monospace; background: rgba(30, 70, 52, 0.12); padding: 0.05rem 0.3rem; overflow-wrap: anywhere; word-break: break-word; }
 .rodape { border-top: 6px double var(--verde); font-size: 0.95rem; }
 a { color: var(--tijolo); }
 @media (max-width: 640px) {
