@@ -100,6 +100,7 @@ export function parseCsvDengue(texto, origem = "importado") {
     // e distorcia painel/projeção; casos acima da população gerava
     // incidência impossível (>100 mil/100 mil). Tudo rejeitado e
     // contado, nunca zero silencioso.
+    // eslint-disable-next-line no-control-regex -- controle é o alvo da rejeição
     if (!municipio || municipio.length > 120 || /[\u0000-\u001F\u007F]/.test(municipio)) { rejeitadas.push({ numero, motivo: "município inválido" }); continue; }
     if (!UFS.has(uf)) { rejeitadas.push({ numero, motivo: `UF inválida: ${ufBruta}` }); continue; }
     if (ano === null || ano < 2000 || ano > new Date().getFullYear()) { rejeitadas.push({ numero, motivo: "ano inválido (realizado não vem do futuro)" }); continue; }
