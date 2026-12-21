@@ -79,3 +79,23 @@ defeito corrigido na raiz com regressão nomeada.
 |---|---|---|
 | AUD-03 UX/navegação/responsivo | PASSA | Percurso do usuário exercitado em 3 viewports (390/768/1440, Chromium headless, screenshots olhados): HTTP 200, overflow 0px, console 0 erros, 64 elementos interativos, foco de teclado visível (outline sólido 3px) por sumário, filtros e busca; cliques reais nas barras mensais, busca sem resultado exercitada com estado vazio honesto (0 casos, incidência "—", rótulo de exemplo mantido). Defeitos reais achados e corrigidos: links do sumário com 25px, selects com 37px, checkbox 19px e barras clicáveis com 31px de altura; agora sumário/select/barras com min-height 44px e checkbox 24px (WCAG 2.5.8) em `styles.css`, regressão em `tests/regressao-aud06-dados-2026-12-21.test.js` e re-medição no viewport mobile. |
 | AUD-06 back-end/API/dados/segurança | PASSA | Superfície é pipeline de dados (sem servidor): validação de importação CSV e contratos exercitados com sondas adversárias próprias (ano futuro, casos acima da população, caractere de controle, fórmula em campo numérico exportado, duplicata com acento, tetos, frescor de contexto com fonte/período): defeitos reais achados e corrigidos na raiz em `src/pipeline.mjs` e `src/analytics.mjs` — ano futuro (2099) entrava como realizado e distorcia painel/projeção, casos acima da população gerava incidência impossível, controle no município contaminava exportação e ano adulterado "=2+5" saía cru no CSV; agora tudo rejeitado/contado ou neutralizado. Regressão nomeada em `tests/regressao-aud06-dados-2026-12-21.test.js`, fronteira antiga de ano 2100 atualizada em `tests/profundidade.test.js`, suíte completa 93/93. Injeção na tela: renderização só com textContent, zero innerHTML com dado. |
+
+## Re-verificação 2026-12-21 (auditoria quíntupla, frente B): AUD-04
+
+Base verificada: HEAD ddebf3210279. Medição real nesta passada
+(Chromium headless, interface servida localmente, axe-core 4.14.1
+WCAG 2.1 AA, rolagem até o fim): desktop 1440, tablet 768 e mobile
+390 com zero violações axe, CLS 0,0000 nos três tamanhos, overflow
+horizontal 0 e zero erros de página. Contraste calculado das cores
+reais de `styles.css`: tinta sobre areia 13,05, verde sobre areia
+clara 9,57, tijolo sobre areia clara 6,72, nota 6,60, branco sobre
+tijolo 7,45, todos acima do AA de 4,5. Budget de performance medido
+por `scripts/performance-budget.mjs`: 81048 bytes dentro do teto de
+101310. Teclado conferido por `scripts/teclado-check.mjs` (18
+focáveis em ordem natural, skip link e foco presentes) e regressões
+de CLS e overflow verdes em `tests/design-kpis-prerender.test.js` e
+`tests/regressao-overflow-320-2026-12-21.test.js`.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-04 Acessibilidade e performance | PASSA | acessibilidade medida com axe WCAG AA zero violações nos 3 viewports, contraste AA calculado de 6,60 a 13,05, CLS 0,0000 e budget de performance 81048 de 101310 bytes conferidos, evidência registrada em 2026-12-21 sobre o HEAD ddebf3210279 |
