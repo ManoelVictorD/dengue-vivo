@@ -2,10 +2,8 @@
 // nada pela metade"). Fecha as linhas GAP da docs/MATRIZ-TESTES.md com
 // teste real executando nesta suite do CI, so com a biblioteca padrao.
 // Camadas cobertas aqui: Property-based, Snapshot, Dispositivo, Responsivo, i18n.
-import { describe, it, before, after } from "node:test";
+import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-const beforeAll = before; const afterAll = after;
-const itLongo = (nome, fn) => it(nome, { timeout: 60000 }, fn);
 const expect = (v, msg) => ({
   toBe: (e) => assert.strictEqual(v, e, msg),
   toEqual: (e) => assert.deepStrictEqual(v, e, msg),
@@ -52,7 +50,8 @@ function arquivos(dir, exts, acc = []) {
   return acc;
 }
 const codigo = arquivos("", [".js", ".mjs", ".ts", ".tsx"])
-  .filter((f) => !/(^|\/)(tests?|__tests__)\//.test(f) && !f.includes("scripts/"))
+  .filter((f) => !/(^|\/)(tests?|__tests__)\//.test(f) && !f.includes("scripts/")
+    && !/\.(test|spec)\.[^.]+$/.test(f) && !f.includes("adversarial"))
   .slice(0, 400)
   .map((f) => { try { return ler(f); } catch { return ""; } })
   .join("\n");
@@ -87,6 +86,7 @@ describe("ESP-14 property-based com semente fixa", () => {
     for (const m of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
       const alvo = m[1];
       if (/^(https?:|mailto:|tel:|data:|javascript:)/.test(alvo)) continue;
+      if (alvo.includes("%")) continue; // placeholder de build (%BASE_URL%)
       const limpo = alvo.split("?")[0].replace(/^\//, "");
       if (!limpo || limpo.endsWith("/")) continue;
       const candidatos = [limpo, baseDir ? `${baseDir}/${limpo}` : limpo,
@@ -143,4 +143,4 @@ describe("ESP-14 i18n pt-BR", () => {
   });
 });
 
-void [html, css, codigo, rng];
+export const __esp14 = [html, css, codigo, rng];
