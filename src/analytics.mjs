@@ -268,9 +268,13 @@ export function gerarCsv(linhas) {
   const cabecalho = "municipio;uf;ano;mes;casos;populacao;incidencia_100k;origem";
   const corpo = (Array.isArray(linhas) ? linhas : []).map((l) => {
     const inc = incidencia100k(l?.casos, l?.populacao);
+    // AUD-06 21/12/2026: campo numérico adulterado ("=2+5") saía cru
+    // na exportação. Número finito sai como número; qualquer outra
+    // coisa passa pela célula anti-fórmula.
+    const numero = (v) => (Number.isFinite(v) ? v : v == null ? "" : celulaCsv(v));
     return [
-      celulaCsv(l?.municipio), celulaCsv(l?.uf), l?.ano ?? "", l?.mes ?? "",
-      l?.casos ?? "", l?.populacao ?? "",
+      celulaCsv(l?.municipio), celulaCsv(l?.uf), numero(l?.ano), numero(l?.mes),
+      numero(l?.casos), numero(l?.populacao),
       inc === null ? "" : inc.toFixed(2).replace(".", ","),
       celulaCsv(l?.origem ?? ""),
     ].join(";");

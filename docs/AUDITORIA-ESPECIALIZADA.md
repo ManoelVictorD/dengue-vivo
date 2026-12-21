@@ -67,3 +67,15 @@ KPIs de contexto vazios preenchidos pelo JS e skeleton de carregamento
 no fluxo. Correção: aviso, KPIs e fonte pré-renderizados no HTML e
 skeleton como overlay fixo fora do fluxo. CLS local após: 0 nos três
 tamanhos (1440/768/390, rolagem até o fim). AUD-04 PASSA.
+
+## Varredura semanal 2026-12-21 — AUD-03 UX/navegação e AUD-06 back-end/segurança
+
+Base auditada: HEAD `96404ba632ea` (remoto relido e snapshot
+sincronizado antes da passada; a mecânica 06:41 media `b4111ec03913`,
+superado por push posterior). Percurso e provas executados de verdade,
+defeito corrigido na raiz com regressão nomeada.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-03 UX/navegação/responsivo | PASSA | Percurso do usuário exercitado em 3 viewports (390/768/1440, Chromium headless, screenshots olhados): HTTP 200, overflow 0px, console 0 erros, 64 elementos interativos, foco de teclado visível (outline sólido 3px) por sumário, filtros e busca; cliques reais nas barras mensais, busca sem resultado exercitada com estado vazio honesto (0 casos, incidência "—", rótulo de exemplo mantido). Defeitos reais achados e corrigidos: links do sumário com 25px, selects com 37px, checkbox 19px e barras clicáveis com 31px de altura; agora sumário/select/barras com min-height 44px e checkbox 24px (WCAG 2.5.8) em `styles.css`, regressão em `tests/regressao-aud06-dados-2026-12-21.test.js` e re-medição no viewport mobile. |
+| AUD-06 back-end/API/dados/segurança | PASSA | Superfície é pipeline de dados (sem servidor): validação de importação CSV e contratos exercitados com sondas adversárias próprias (ano futuro, casos acima da população, caractere de controle, fórmula em campo numérico exportado, duplicata com acento, tetos, frescor de contexto com fonte/período): defeitos reais achados e corrigidos na raiz em `src/pipeline.mjs` e `src/analytics.mjs` — ano futuro (2099) entrava como realizado e distorcia painel/projeção, casos acima da população gerava incidência impossível, controle no município contaminava exportação e ano adulterado "=2+5" saía cru no CSV; agora tudo rejeitado/contado ou neutralizado. Regressão nomeada em `tests/regressao-aud06-dados-2026-12-21.test.js`, fronteira antiga de ano 2100 atualizada em `tests/profundidade.test.js`, suíte completa 93/93. Injeção na tela: renderização só com textContent, zero innerHTML com dado. |

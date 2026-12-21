@@ -251,7 +251,9 @@ test("parser rejeita fronteiras: ano, mês, casos, população, município", () 
   // Fronteiras válidas exatas entram.
   const ok = parseCsvDengue(`${CAB}\nA;MG;2000;12;10000000;300000000`);
   assert.equal(ok.linhas.length, 1);
-  const ok2 = parseCsvDengue(`${CAB}\n${"x".repeat(120)};MG;2100;1;0;1`);
+  // AUD-06 21/12/2026: ano futuro não entra como realizado; a
+  // fronteira válida é o ano corrente.
+  const ok2 = parseCsvDengue(`${CAB}\n${"x".repeat(120)};MG;${new Date().getFullYear()};1;0;1`);
   assert.equal(ok2.linhas.length, 1);
 });
 

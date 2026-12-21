@@ -95,12 +95,18 @@ export function parseCsvDengue(texto, origem = "importado") {
     const mes = inteiro(mesBruto);
     const casos = inteiro(casosBruto);
     const populacao = inteiro(popBruta);
-    if (!municipio || municipio.length > 120) { rejeitadas.push({ numero, motivo: "município inválido" }); continue; }
+    // AUD-06 21/12/2026: caractere de controle no nome entrava e
+    // contaminava tela/exportação; ano futuro entrava como realizado
+    // e distorcia painel/projeção; casos acima da população gerava
+    // incidência impossível (>100 mil/100 mil). Tudo rejeitado e
+    // contado, nunca zero silencioso.
+    if (!municipio || municipio.length > 120 || /[\u0000-\u001F\u007F]/.test(municipio)) { rejeitadas.push({ numero, motivo: "município inválido" }); continue; }
     if (!UFS.has(uf)) { rejeitadas.push({ numero, motivo: `UF inválida: ${ufBruta}` }); continue; }
-    if (ano === null || ano < 2000 || ano > 2100) { rejeitadas.push({ numero, motivo: "ano inválido" }); continue; }
+    if (ano === null || ano < 2000 || ano > new Date().getFullYear()) { rejeitadas.push({ numero, motivo: "ano inválido (realizado não vem do futuro)" }); continue; }
     if (mes === null || mes < 1 || mes > 12) { rejeitadas.push({ numero, motivo: "mês inválido" }); continue; }
     if (casos === null || casos < 0 || casos > MAX_CASOS_LINHA) { rejeitadas.push({ numero, motivo: "casos inválido" }); continue; }
     if (populacao === null || populacao <= 0 || populacao > MAX_POPULACAO_LINHA) { rejeitadas.push({ numero, motivo: "população inválida" }); continue; }
+    if (casos > populacao) { rejeitadas.push({ numero, motivo: "casos acima da população" }); continue; }
     const chave = JSON.stringify([
       municipio.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(), uf, ano, mes,
     ]);

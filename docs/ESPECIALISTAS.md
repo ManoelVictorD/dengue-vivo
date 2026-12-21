@@ -40,3 +40,20 @@ arsenal/conhecimento citadas por departamento acima → decisões de
 preservar funcionalidade/identidade e corrigir só o reprovado →
 evidências executáveis no CI (qa-visual, suíte, lint/type, segurança)
 e screenshots olhados registrados no relatório do grupo 7.
+
+## Varredura semanal 2026-12-21 — AUD-03/AUD-06 (HEAD `96404ba632ea`)
+
+- **Referência:** mecânica semanal 06:41 reprovou AUD-03 e AUD-06 com
+  evidência amarrada a HEAD anterior; remoto relido (`96404ba632ea`),
+  snapshot sincronizado antes da passada.
+- **Decisão:** exercer de verdade. AUD-03: percurso nos 3 viewports
+  com toque, foco de teclado, busca/estado vazio e screenshots
+  olhados. AUD-06: sondas adversárias no pipeline de dados (contrato
+  de importação, frescor, exportação anti-fórmula), que é a
+  superfície de back-end/dados deste repo estático.
+- **Evidência:** defeitos reais corrigidos na raiz — alvos de toque
+  25–37px viraram 44px/24px; ano futuro, casos acima da população e
+  caractere de controle rejeitados na importação; fórmula em campo
+  numérico neutralizada na exportação. Regressão em
+  `tests/regressao-aud06-dados-2026-12-21.test.js`, suíte 93/93,
+  vereditos em `docs/AUDITORIA-ESPECIALIZADA.md`.
