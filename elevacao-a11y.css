@@ -2,3 +2,41 @@
 .skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
 .skip-link:focus{left:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Cores forçadas do sistema (ESP-16): no modo de cores forçadas do
+   Windows e afins, a paleta própria sai e entram as cores do sistema.
+   Foco e estado nunca dependem só de cor ou de sombra: foco com
+   contorno Highlight, estado com borda e texto já presentes. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  button, input, select, textarea, summary {
+    background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none;
+  }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .skip-link { background: Canvas; color: LinkText; border: 1px solid CanvasText; }
+  ::selection { background: Highlight; color: HighlightText; }
+  .cartão, .kpi, .secao { border: 1px solid CanvasText; box-shadow: none; }
+  .aviso-exemplo { border: 2px dashed CanvasText; font-weight: bold; }
+  .aviso-exemplo.real { border-style: solid; }
+  .selo, .legenda .amostra { border: 1px solid CanvasText; color: CanvasText; }
+  .selo.baixo, .amostra.baixo { border-style: solid; }
+  .selo.moderado, .amostra.moderado { border-style: dashed; }
+  .selo.alto, .amostra.alto { border: 2px dashed CanvasText; }
+  .selo.muito-alto, .amostra.muito-alto { border: 2px double CanvasText; font-weight: bold; }
+  .selo.sem-dado, .amostra.sem-dado { border-style: dotted; color: GrayText; }
+  .mapa-bloco { border: 1px solid CanvasText; color: CanvasText; }
+  .mapa-bloco.moderado { border-style: dashed; }
+  .mapa-bloco.alto { border: 2px dashed CanvasText; }
+  .mapa-bloco.muito-alto { border: 2px double CanvasText; font-weight: bold; }
+  .mapa-bloco.sem-dado { border-style: dotted; color: GrayText; }
+  .botao { background: ButtonFace; color: ButtonText; border: 2px solid ButtonText; }
+  .botao-claro { border: 1px dashed ButtonText; }
+  .barra-trilho { border: 1px solid CanvasText; }
+  .barra { background: Highlight; }
+  .barra.projeção { background: GrayText; }
+  .checklist li { border: 1px solid CanvasText; }
+  .checklist .feito strong { text-decoration: line-through; }
+  .campo-busca, .campo { background: Field; color: FieldText; }
+}
