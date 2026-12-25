@@ -28,7 +28,7 @@ let origemAtual = "exemplo"; // "exemplo" | "importado"
 function textoOrigem() {
   return origemAtual === "exemplo"
     ? ROTULO_EXEMPLO
-    : "Dados importados por você nesta sessão (CSV local) — confira a fonte do arquivo antes de citar.";
+    : "Dados importados por você nesta sessão (CSV local), confira a fonte do arquivo antes de citar.";
 }
 
 function el(tag, classe, texto) {
@@ -60,7 +60,7 @@ function preencherSelect(select, valores, rotuloTodos, selecionado) {
   }
   if (valores.length > visiveis.length) {
     const aviso = el("option", "",
-      `… mostrando ${visiveis.length} de ${formatarNumero(valores.length)} — refine pela UF ou pela busca`);
+      `… mostrando ${visiveis.length} de ${formatarNumero(valores.length)}, refine pela UF ou pela busca`);
     aviso.disabled = true;
     select.append(aviso);
   }
@@ -89,7 +89,7 @@ function renderContexto() {
   }
   const fonte = $("contexto-fonte");
   fonte.replaceChildren(document.createTextNode("Conferir na fonte: "));
-  const link = el("a", "", "Ministério da Saúde — notícia de 27/11/2026");
+  const link = el("a", "", "Ministério da Saúde, notícia de 27/11/2026");
   link.href = FONTE_MS.url;
   link.rel = "noopener noreferrer";
   fonte.append(link, document.createTextNode("."));
@@ -121,14 +121,14 @@ function renderPainel() {
   const resumo = agregar(recorte);
   $("kpi-casos").textContent = formatarNumero(resumo.casos);
   $("kpi-incidencia").textContent =
-    resumo.incidencia100k === null ? "—" : formatarDecimal(resumo.incidencia100k);
+    resumo.incidencia100k === null ? "-" : formatarDecimal(resumo.incidencia100k);
   $("kpi-municipios").textContent = formatarNumero(resumo.municipios);
 
   const serie = serieMensal(recorte);
   const pico = serie.reduce((a, b) => (b.casos > (a?.casos ?? -1) ? b : a), null);
   $("kpi-pico").textContent = pico
     ? `${MESES[Number(pico.periodo.slice(5)) - 1]}/${pico.periodo.slice(0, 4)}`
-    : "—";
+    : "-";
 
   renderBarras(
     $("serie-grafico"),
@@ -161,9 +161,9 @@ function renderPainel() {
       el("td", "", m.municipio),
       el("td", "", m.uf),
       el("td", "numero", formatarNumero(m.casos)),
-      el("td", "numero", m.incidencia100k === null ? "—" : formatarDecimal(m.incidencia100k)),
+      el("td", "numero", m.incidencia100k === null ? "-" : formatarDecimal(m.incidencia100k)),
       el("td", "numero", m.variacaoAnoAnteriorPct === null
-        ? "—"
+        ? "-"
         : `${m.variacaoAnoAnteriorPct >= 0 ? "+" : ""}${formatarDecimal(m.variacaoAnoAnteriorPct)}%`),
       celulaSelo,
     );
@@ -171,7 +171,7 @@ function renderPainel() {
   }
   if (ranking.length > 200) {
     const linha = el("tr");
-    const celula = el("td", "", `Mostrando os 200 municípios de maior incidência de ${formatarNumero(ranking.length)} no recorte — refine o filtro para ver os demais.`);
+    const celula = el("td", "", `Mostrando os 200 municípios de maior incidência de ${formatarNumero(ranking.length)} no recorte, refine o filtro para ver os demais.`);
     celula.colSpan = 6;
     linha.append(celula);
     corpo.append(linha);
@@ -216,11 +216,11 @@ function renderMapa() {
     }
     const rotuloUf = el("span", "", uf);
     rotuloUf.setAttribute("aria-hidden", "true");
-    const rotuloIncidencia = el("small", "", m?.incidencia100k == null ? "—" : formatarDecimal(m.incidencia100k, 0));
+    const rotuloIncidencia = el("small", "", m?.incidencia100k == null ? "-" : formatarDecimal(m.incidencia100k, 0));
     rotuloIncidencia.setAttribute("aria-hidden", "true");
     bloco.append(rotuloUf, rotuloIncidencia);
     bloco.title = `${municipio} (${uf})`;
-    bloco.setAttribute("aria-label", `${uf}${m?.incidencia100k == null ? "—" : formatarDecimal(m.incidencia100k, 0)} — ${municipio}, ${uf}: incidência ${m?.incidencia100k == null ? "sem dado" : formatarDecimal(m.incidencia100k)} por 100 mil`);
+    bloco.setAttribute("aria-label", `${uf}${m?.incidencia100k == null ? "-" : formatarDecimal(m.incidencia100k, 0)}, ${municipio}, ${uf}: incidência ${m?.incidencia100k == null ? "sem dado" : formatarDecimal(m.incidencia100k)} por 100 mil`);
     bloco.addEventListener("click", () => {
       $("filtro-uf").value = uf;
       atualizarMunicipios();
@@ -234,7 +234,7 @@ function renderMapa() {
   if (todasChaves.length > chaves.length) {
     $("mapa-detalhe").textContent =
       `Mapa mostrando os ${chaves.length} municípios de maior incidência de ` +
-      `${formatarNumero(todasChaves.length)} no recorte — refine o filtro para ver os demais. ` +
+      `${formatarNumero(todasChaves.length)} no recorte, refine o filtro para ver os demais. ` +
       "Clique num bloco para filtrar o painel pelo município.";
   } else if (!$("mapa-detalhe").textContent) {
     $("mapa-detalhe").textContent = "Clique num bloco para filtrar o painel pelo município.";
@@ -262,9 +262,9 @@ function renderProjecao() {
     .reduce((s, l) => s + l.casos, 0);
   resumo.replaceChildren(el("p", "detalhe",
     `Projeção 2027 (método ingênuo, NÃO é fato): ${formatarNumero(projecao.total)} casos ` +
-    `(intervalo ${formatarNumero(projecao.totalInferior)}–${formatarNumero(projecao.totalSuperior)}), ` +
+    `(intervalo ${formatarNumero(projecao.totalInferior)} a ${formatarNumero(projecao.totalSuperior)}), ` +
     `tendência ${formatarDecimal(projecao.tendencia, 2)}× sobre a mediana de ${projecao.anosHistoricos.join(", ")}. ` +
-    `Realizado em 2026 no mesmo recorte: ${formatarNumero(realizado2026)} casos (ano parcial no dataset de exemplo: jan–out).`));
+    `Realizado em 2026 no mesmo recorte: ${formatarNumero(realizado2026)} casos (ano parcial no dataset de exemplo: jan a out).`));
 
   renderBarras(
     $("projecao-grafico"),
@@ -278,8 +278,8 @@ function renderProjecao() {
       const m = item.detalhe;
       $("projecao-detalhe").textContent =
         `${MESES[m.mes - 1]}/2027: projeção ${formatarNumero(m.projecao)} casos ` +
-        `(base histórica ${formatarNumero(m.base)}, intervalo ${formatarNumero(m.inferior)}–${formatarNumero(m.superior)}). ` +
-        "Projeção de método ingênuo — não é previsão oficial.";
+        `(base histórica ${formatarNumero(m.base)}, intervalo ${formatarNumero(m.inferior)} a ${formatarNumero(m.superior)}). ` +
+        "Projeção de método ingênuo, não é previsão oficial.";
     },
   );
   $("projecao-detalhe").textContent = "Clique num mês projetado para ver base e intervalo.";
@@ -290,7 +290,7 @@ function renderProjecao() {
       el("td", "", `${MESES[m.mes - 1]}/2027`),
       el("td", "numero", formatarNumero(m.base)),
       el("td", "numero", formatarNumero(m.projecao)),
-      el("td", "numero", `${formatarNumero(m.inferior)} – ${formatarNumero(m.superior)}`),
+      el("td", "numero", `${formatarNumero(m.inferior)}, ${formatarNumero(m.superior)}`),
     );
     corpo.append(linha);
   }
@@ -310,7 +310,7 @@ function renderChecklist() {
     $("checklist-progresso").textContent =
       `${marcados} de ${FOCOS.length} focos verificados nesta sessão. ` +
       (marcados === FOCOS.length
-        ? "Casa vistoriada — repita toda semana, o mosquito não tira folga."
+        ? "Casa vistoriada, repita toda semana, o mosquito não tira folga."
         : "Faltam focos: 10 minutos de vistoria resolvem a maioria.");
   };
   for (const foco of FOCOS) {
@@ -337,7 +337,7 @@ function renderFontes() {
   caixa.replaceChildren();
   const itens = [
     [`Contexto nacional (real): ${FONTE_MS.nome}, publicado em ${FONTE_MS.publicadoEm}, verificado em ${FONTE_MS.verificadoEm}.`, FONTE_MS.url],
-    [`Fonte real do pipeline: ${FONTE_INFODENGUE.nome} — casos notificados no SINAN por município, população IBGE, nowcasting e alertas semanais; verificado em ${FONTE_INFODENGUE.verificadoEm}.`, FONTE_INFODENGUE.url],
+    [`Fonte real do pipeline: ${FONTE_INFODENGUE.nome}, casos notificados no SINAN por município, população IBGE, nowcasting e alertas semanais; verificado em ${FONTE_INFODENGUE.verificadoEm}.`, FONTE_INFODENGUE.url],
   ];
   for (const [texto, url] of itens) {
     const p = el("p");

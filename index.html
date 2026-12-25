@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dengue Vivo — casos, incidência e projeção por município, com fonte em cada número</title>
+  <title>Dengue Vivo: casos, incidência e projeção por município, com fonte em cada número</title>
   <meta name="description" content="Dashboard vivo da dengue por município: casos e incidência, projeção 2027 vs. realizado com método transparente, mapa, focos e checklist de prevenção, filtros por UF, município e período. Contexto nacional real do Ministério da Saúde; série municipal de exemplo rotulada, com pipeline pronto para InfoDengue/SINAN.">
   <!-- CSP via meta (GitHub Pages não permite header). Sem frame-ancestors aqui:
        a diretiva só vale por header HTTP e geraria mensagem no console (A39);
@@ -25,8 +25,8 @@
     <div class="masthead-interno">
       <p class="edicao">BI público · contexto nacional verificado em 13/12/2026 · fonte e data em cada número</p>
       <h1>Dengue <span class="titulo-destaque">Vivo</span></h1>
-      <p class="subtitulo">A dengue se decide no município: onde a incidência sobe, quando o pico chega e o que dá para fazer antes dele. Aqui, casos e incidência por município, <strong>projeção 2027 ao lado do realizado</strong> — com o método escrito, porque projeção não é fato — e o checklist de focos que qualquer casa pode executar.</p>
-      <p class="aviso-exemplo" id="aviso-origem" role="note">Dataset de EXEMPLO (sintético, determinístico) — não são casos reais. Importe um CSV do InfoDengue/SINAN para ver dado real nesta mesma tela.</p>
+      <p class="subtitulo">A dengue se decide no município: onde a incidência sobe, quando o pico chega e o que dá para fazer antes dele. Aqui, casos e incidência por município, <strong>projeção 2027 ao lado do realizado</strong>, com o método escrito, porque projeção não é fato, e o checklist de focos que qualquer casa pode executar.</p>
+      <p class="aviso-exemplo" id="aviso-origem" role="note">Dataset de EXEMPLO (sintético, determinístico), não são casos reais. Importe um CSV do InfoDengue/SINAN para ver dado real nesta mesma tela.</p>
       <nav class="sumario" aria-label="Sumário">
         <a href="#contexto">Contexto nacional</a>
         <a href="#painel">Painel por município</a>
@@ -42,14 +42,14 @@
     <div class="estado-carregando" data-estado="carregando" role="status" aria-busy="true" aria-label="Carregando a folha de campo da dengue…"><div class="cartao"><div class="anel" aria-hidden="true"></div><p>Carregando a folha de campo da dengue…</p><div class="barra" aria-hidden="true"></div><div class="barra" aria-hidden="true"></div><div class="barra" aria-hidden="true"></div></div></div>
     <section id="contexto" class="secao">
       <h2>1 · O Brasil real, com fonte</h2>
-      <p class="lede">Estes são números oficiais publicados pelo Ministério da Saúde em 27/11/2026. Cada cartão carrega período e link de conferência — é o chão de realidade sobre o qual o painel municipal abaixo deve ser lido.</p>
-      <div class="kpis" id="contexto-kpis"><article class="kpi"><p class="kpi-valor">489,1 mil</p><p class="kpi-rotulo">Casos prováveis de dengue no Brasil, jan–out/2026</p><p class="fonte">Período: janeiro a outubro de 2026 · Fonte: Ministério da Saúde — notícia oficial (Dia D, Pará), publicado em 27/11/2026, verificado em 13/12/2026.</p></article><article class="kpi"><p class="kpi-valor">−67%</p><p class="kpi-rotulo">Redução vs. mesmo período de 2025 (1,5 milhão de casos)</p><p class="fonte">Período: jan–out/2026 vs. jan–out/2025 · Fonte: Ministério da Saúde — notícia oficial (Dia D, Pará), publicado em 27/11/2026, verificado em 13/12/2026.</p></article><article class="kpi"><p class="kpi-valor">5,94 milhões</p><p class="kpi-rotulo">Pessoas beneficiadas pelo Método Wolbachia (16 municípios)</p><p class="fonte">Período: até novembro de 2026 · Fonte: Ministério da Saúde — notícia oficial (Dia D, Pará), publicado em 27/11/2026, verificado em 13/12/2026.</p></article><article class="kpi"><p class="kpi-valor">mais de 5,1 milhões</p><p class="kpi-rotulo">Doses da vacina contra dengue aplicadas em 2026 (10 a 14 anos)</p><p class="fonte">Período: 2026, até novembro · Fonte: Ministério da Saúde — notícia oficial (Dia D, Pará), publicado em 27/11/2026, verificado em 13/12/2026.</p></article></div>
-      <p class="fonte" id="contexto-fonte">Conferir na fonte: <a href="https://www.gov.br/saude/pt-br/assuntos/noticias-para-os-estados/para/2026/novembro/ministerio-da-saude-promove-dia-d-de-combate-a-dengue-e-lanca-campanha-de-prevencao-as-arboviroses-no-para" rel="noopener noreferrer">Ministério da Saúde — notícia de 27/11/2026</a>.</p>
+      <p class="lede">Estes são números oficiais publicados pelo Ministério da Saúde em 27/11/2026. Cada cartão carrega período e link de conferência, é o chão de realidade sobre o qual o painel municipal abaixo deve ser lido.</p>
+      <div class="kpis" id="contexto-kpis"><article class="kpi"><p class="kpi-valor">489,1 mil</p><p class="kpi-rotulo">Casos prováveis de dengue no Brasil, jan a out/2026</p><p class="fonte">Período: janeiro a outubro de 2026 · Fonte: Ministério da Saúde, notícia oficial (Dia D, Pará), publicado em 27/11/2026, verificado em 13/12/2026.</p></article><article class="kpi"><p class="kpi-valor">−67%</p><p class="kpi-rotulo">Redução vs. mesmo período de 2025 (1,5 milhão de casos)</p><p class="fonte">Período: jan a out/2026 vs. jan a out/2025 · Fonte: Ministério da Saúde, notícia oficial (Dia D, Pará), publicado em 27/11/2026, verificado em 13/12/2026.</p></article><article class="kpi"><p class="kpi-valor">5,94 milhões</p><p class="kpi-rotulo">Pessoas beneficiadas pelo Método Wolbachia (16 municípios)</p><p class="fonte">Período: até novembro de 2026 · Fonte: Ministério da Saúde, notícia oficial (Dia D, Pará), publicado em 27/11/2026, verificado em 13/12/2026.</p></article><article class="kpi"><p class="kpi-valor">mais de 5,1 milhões</p><p class="kpi-rotulo">Doses da vacina contra dengue aplicadas em 2026 (10 a 14 anos)</p><p class="fonte">Período: 2026, até novembro · Fonte: Ministério da Saúde, notícia oficial (Dia D, Pará), publicado em 27/11/2026, verificado em 13/12/2026.</p></article></div>
+      <p class="fonte" id="contexto-fonte">Conferir na fonte: <a href="https://www.gov.br/saude/pt-br/assuntos/noticias-para-os-estados/para/2026/novembro/ministerio-da-saude-promove-dia-d-de-combate-a-dengue-e-lanca-campanha-de-prevencao-as-arboviroses-no-para" rel="noopener noreferrer">Ministério da Saúde, notícia de 27/11/2026</a>.</p>
     </section>
 
     <section id="painel" class="secao">
       <h2>2 · Painel por município</h2>
-      <p class="lede">Filtre por UF, município e período. Incidência é casos por 100 mil habitantes no recorte — comparar município grande com pequeno só faz sentido assim.</p>
+      <p class="lede">Filtre por UF, município e período. Incidência é casos por 100 mil habitantes no recorte, comparar município grande com pequeno só faz sentido assim.</p>
       <div class="filtros">
         <div class="campo">
           <label for="filtro-uf">UF</label>
@@ -84,7 +84,7 @@
           <tbody></tbody>
         </table>
       </div>
-      <p class="nota">A coluna “leitura” usa faixas simples deste dashboard (baixo &lt; 100; moderado &lt; 300; alto &lt; 600; muito alto ≥ 600 por 100 mil) — não é a classificação oficial de alerta do InfoDengue/Ministério da Saúde.</p>
+      <p class="nota">A coluna “leitura” usa faixas simples deste dashboard (baixo &lt; 100; moderado &lt; 300; alto &lt; 600; muito alto ≥ 600 por 100 mil), não é a classificação oficial de alerta do InfoDengue/Ministério da Saúde.</p>
     </section>
 
     <section id="mapa" class="secao">
@@ -96,8 +96,8 @@
     </section>
 
     <section id="projecao" class="secao">
-      <h2>4 · Projeção 2027 vs. realizado — método na mesa</h2>
-      <p class="lede"><strong>Projeção não é fato.</strong> O método aqui é uma referência ingênua e auditável: para cada mês de 2027, a mediana daquele mês nos anos completos disponíveis, multiplicada por uma tendência limitada (último ano completo ÷ mediana dos anos, travada entre 0,5× e 1,5×). O intervalo usa o desvio absoluto mediano dos mesmos meses. Não usa clima, Rt, sorotipo, vacinação nem nowcasting — esse é o trabalho do InfoDengue (Fiocruz/FGV). O backtest abaixo mostra quanto esse método teria errado projetando um ano já realizado.</p>
+      <h2>4 · Projeção 2027 vs. realizado: método na mesa</h2>
+      <p class="lede"><strong>Projeção não é fato.</strong> O método aqui é uma referência ingênua e auditável: para cada mês de 2027, a mediana daquele mês nos anos completos disponíveis, multiplicada por uma tendência limitada (último ano completo ÷ mediana dos anos, travada entre 0,5× e 1,5×). O intervalo usa o desvio absoluto mediano dos mesmos meses. Não usa clima, Rt, sorotipo, vacinação nem nowcasting, esse é o trabalho do InfoDengue (Fiocruz/FGV). O backtest abaixo mostra quanto esse método teria errado projetando um ano já realizado.</p>
       <div id="projecao-resumo"></div>
       <div id="projecao-grafico"></div>
       <p id="projecao-detalhe" class="detalhe" aria-live="polite"></p>
@@ -113,17 +113,17 @@
 
     <section id="prevencao" class="secao">
       <h2>5 · Focos e checklist de prevenção</h2>
-      <p class="lede">A principal medida continua sendo eliminar criadouros do <em>Aedes aegypti</em> — recipientes que acumulam água, o ano todo (Ministério da Saúde, 27/11/2026). Marque o que já foi feito na sua casa; o progresso fica só nesta página, nada é enviado.</p>
+      <p class="lede">A principal medida continua sendo eliminar criadouros do <em>Aedes aegypti</em>, recipientes que acumulam água, o ano todo (Ministério da Saúde, 27/11/2026). Marque o que já foi feito na sua casa; o progresso fica só nesta página, nada é enviado.</p>
       <p class="detalhe" id="checklist-progresso" aria-live="polite"></p>
       <ul id="checklist" class="checklist"></ul>
-      <p class="nota">Sintomas como febre, manchas na pele, dor nas articulações, na cabeça e atrás dos olhos pedem atendimento de saúde — este dashboard não diagnostica nem prescreve. Vacinação no SUS: crianças e adolescentes de 10 a 14 anos (Ministério da Saúde, 27/11/2026).</p>
+      <p class="nota">Sintomas como febre, manchas na pele, dor nas articulações, na cabeça e atrás dos olhos pedem atendimento de saúde, este dashboard não diagnostica nem prescreve. Vacinação no SUS: crianças e adolescentes de 10 a 14 anos (Ministério da Saúde, 27/11/2026).</p>
     </section>
 
     <section id="dados" class="secao">
       <h2>6 · Dados, fontes e pipeline para a fonte real</h2>
       <div id="fontes-lista"></div>
       <h3>Usar dado real nesta tela</h3>
-      <p>Importe um CSV no formato <code>municipio;uf;ano;mes;casos;populacao</code> — por exemplo, agregado da API do InfoDengue (casos notificados no SINAN por município, população IBGE) ou do SINAN/DATASUS. O arquivo é lido <strong>localmente, no seu navegador</strong>: nada sai da página. Linhas inválidas são rejeitadas e contadas, nunca viram zero silencioso. O passo a passo da coleta está em <code>docs/pipeline.md</code> no repositório, e <code>scripts/ingest.mjs</code> faz a mesma validação fora do navegador.</p>
+      <p>Importe um CSV no formato <code>municipio;uf;ano;mes;casos;populacao</code>, por exemplo, agregado da API do InfoDengue (casos notificados no SINAN por município, população IBGE) ou do SINAN/DATASUS. O arquivo é lido <strong>localmente, no seu navegador</strong>: nada sai da página. Linhas inválidas são rejeitadas e contadas, nunca viram zero silencioso. O passo a passo da coleta está em <code>docs/pipeline.md</code> no repositório, e <code>scripts/ingest.mjs</code> faz a mesma validação fora do navegador.</p>
       <div class="filtros">
         <div class="campo">
           <label for="importar-csv">Importar CSV (InfoDengue/SINAN agregado)</label>
@@ -138,8 +138,8 @@
   </main>
 
   <footer class="rodape">
-    <p><strong>Dengue Vivo</strong> — dashboard público, código aberto (MIT), custo zero, sem coleta de dados: esta página não envia nada para servidor nenhum.</p>
-    <p>Segurança da informação, LGPD, IA Aplicada e Cybersecurity sem complicar — projeto de portfólio de Manoel Victor Duarte.</p>
+    <p><strong>Dengue Vivo</strong>, dashboard público, código aberto (MIT), custo zero, sem coleta de dados: esta página não envia nada para servidor nenhum.</p>
+    <p>Segurança da informação, LGPD, IA Aplicada e Cybersecurity sem complicar, projeto de portfólio de Manoel Victor Duarte.</p>
     <p><a href="https://github.com/ManoelVictorD/dengue-vivo">Código-fonte e dados no GitHub</a> · <a href="data/serie-exemplo.csv">CSV do dataset de exemplo</a></p>
   </footer>
 

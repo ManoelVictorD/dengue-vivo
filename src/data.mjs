@@ -21,7 +21,7 @@
 // o rótulo de exemplo é a escolha honesta até a coleta entrar.
 
 export const FONTE_MS = {
-  nome: "Ministério da Saúde — notícia oficial (Dia D, Pará)",
+  nome: "Ministério da Saúde, notícia oficial (Dia D, Pará)",
   publicadoEm: "27/11/2026",
   verificadoEm: "13/12/2026",
   url: "https://www.gov.br/saude/pt-br/assuntos/noticias-para-os-estados/para/2026/novembro/ministerio-da-saude-promove-dia-d-de-combate-a-dengue-e-lanca-campanha-de-prevencao-as-arboviroses-no-para",
@@ -38,7 +38,7 @@ export const FONTE_INFODENGUE = {
 export const CONTEXTO_NACIONAL = [
   {
     id: "casos-2026-jan-out",
-    rotulo: "Casos prováveis de dengue no Brasil, jan–out/2026",
+    rotulo: "Casos prováveis de dengue no Brasil, jan a out/2026",
     valor: 489100,
     exibicao: "489,1 mil",
     periodo: "janeiro a outubro de 2026",
@@ -49,7 +49,7 @@ export const CONTEXTO_NACIONAL = [
     rotulo: "Redução vs. mesmo período de 2025 (1,5 milhão de casos)",
     valor: -67,
     exibicao: "−67%",
-    periodo: "jan–out/2026 vs. jan–out/2025",
+    periodo: "jan a out/2026 vs. jan a out/2025",
     fonte: FONTE_MS,
   },
   {
@@ -129,7 +129,7 @@ export function gerarSerieExemplo() {
 }
 
 export const ROTULO_EXEMPLO =
-  "Dataset de EXEMPLO (sintético, determinístico) — não são casos reais. " +
+  "Dataset de EXEMPLO (sintético, determinístico), não são casos reais. " +
   "Importe um CSV do InfoDengue/SINAN para ver dado real nesta mesma tela.";
 
 // Focos típicos de criadouro e checklist de prevenção. Conteúdo de

@@ -1,12 +1,12 @@
 [
   {
     "id": "casos-2026-jan-out",
-    "rotulo": "Casos prováveis de dengue no Brasil, jan–out/2026",
+    "rotulo": "Casos prováveis de dengue no Brasil, jan a out/2026",
     "valor": 489100,
     "exibicao": "489,1 mil",
     "periodo": "janeiro a outubro de 2026",
     "fonte": {
-      "nome": "Ministério da Saúde — notícia oficial (Dia D, Pará)",
+      "nome": "Ministério da Saúde, notícia oficial (Dia D, Pará)",
       "publicadoEm": "27/11/2026",
       "verificadoEm": "13/12/2026",
       "url": "https://www.gov.br/saude/pt-br/assuntos/noticias-para-os-estados/para/2026/novembro/ministerio-da-saude-promove-dia-d-de-combate-a-dengue-e-lanca-campanha-de-prevencao-as-arboviroses-no-para"
@@ -17,9 +17,9 @@
     "rotulo": "Redução vs. mesmo período de 2025 (1,5 milhão de casos)",
     "valor": -67,
     "exibicao": "−67%",
-    "periodo": "jan–out/2026 vs. jan–out/2025",
+    "periodo": "jan a out/2026 vs. jan a out/2025",
     "fonte": {
-      "nome": "Ministério da Saúde — notícia oficial (Dia D, Pará)",
+      "nome": "Ministério da Saúde, notícia oficial (Dia D, Pará)",
       "publicadoEm": "27/11/2026",
       "verificadoEm": "13/12/2026",
       "url": "https://www.gov.br/saude/pt-br/assuntos/noticias-para-os-estados/para/2026/novembro/ministerio-da-saude-promove-dia-d-de-combate-a-dengue-e-lanca-campanha-de-prevencao-as-arboviroses-no-para"
@@ -32,7 +32,7 @@
     "exibicao": "5,94 milhões",
     "periodo": "até novembro de 2026",
     "fonte": {
-      "nome": "Ministério da Saúde — notícia oficial (Dia D, Pará)",
+      "nome": "Ministério da Saúde, notícia oficial (Dia D, Pará)",
       "publicadoEm": "27/11/2026",
       "verificadoEm": "13/12/2026",
       "url": "https://www.gov.br/saude/pt-br/assuntos/noticias-para-os-estados/para/2026/novembro/ministerio-da-saude-promove-dia-d-de-combate-a-dengue-e-lanca-campanha-de-prevencao-as-arboviroses-no-para"
@@ -45,7 +45,7 @@
     "exibicao": "mais de 5,1 milhões",
     "periodo": "2026, até novembro",
     "fonte": {
-      "nome": "Ministério da Saúde — notícia oficial (Dia D, Pará)",
+      "nome": "Ministério da Saúde, notícia oficial (Dia D, Pará)",
       "publicadoEm": "27/11/2026",
       "verificadoEm": "13/12/2026",
       "url": "https://www.gov.br/saude/pt-br/assuntos/noticias-para-os-estados/para/2026/novembro/ministerio-da-saude-promove-dia-d-de-combate-a-dengue-e-lanca-campanha-de-prevencao-as-arboviroses-no-para"

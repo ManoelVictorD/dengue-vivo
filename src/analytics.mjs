@@ -4,12 +4,12 @@
 // projeta com método escrito e intervalo — projeção nunca é fato.
 
 export function formatarNumero(valor) {
-  if (typeof valor !== "number" || !Number.isFinite(valor)) return "—";
+  if (typeof valor !== "number" || !Number.isFinite(valor)) return "-";
   return new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(valor);
 }
 
 export function formatarDecimal(valor, casas = 1) {
-  if (typeof valor !== "number" || !Number.isFinite(valor)) return "—";
+  if (typeof valor !== "number" || !Number.isFinite(valor)) return "-";
   return new Intl.NumberFormat("pt-BR", {
     minimumFractionDigits: casas,
     maximumFractionDigits: casas,
