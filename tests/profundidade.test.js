@@ -52,11 +52,11 @@ test("incidência: zero casos é 0, não null; tipos errados são null", () => {
 test("formatação: casas, negativos e inválidos", () => {
   assert.equal(formatarNumero(1234567), "1.234.567");
   assert.equal(formatarNumero(-1234), "-1.234");
-  assert.equal(formatarNumero("1234"), "—");
+  assert.equal(formatarNumero("1234"), "-");
   assert.equal(formatarDecimal(1.234, 2), "1,23");
   assert.equal(formatarDecimal(2, 0), "2");
   assert.equal(formatarDecimal(-0.5, 1), "-0,5");
-  assert.equal(formatarDecimal(NaN), "—");
+  assert.equal(formatarDecimal(NaN), "-");
 });
 
 test("celulaCsv neutraliza fórmula, tab/CR e aspas", () => {

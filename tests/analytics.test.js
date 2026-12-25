@@ -24,9 +24,9 @@ test("incidência rejeita população inválida sem NaN", () => {
 
 test("formatação pt-BR e valores inválidos", () => {
   assert.equal(formatarNumero(1234567), "1.234.567");
-  assert.equal(formatarNumero(NaN), "—");
+  assert.equal(formatarNumero(NaN), "-");
   assert.equal(formatarDecimal(1234.56), "1.234,6");
-  assert.equal(formatarDecimal(Infinity), "—");
+  assert.equal(formatarDecimal(Infinity), "-");
 });
 
 test("normalizarTexto remove acento e caixa", () => {

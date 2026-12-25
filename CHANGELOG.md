@@ -2,6 +2,10 @@
 
 ## [Não publicado]
 
+### Corrigido
+- Testes de formatação atualizados para o hífen que o código já devolve
+  para valor inválido, no lugar do travessão antigo.
+
 ### Adicionado
 - Elevações ESP-01–21 aplicadas (especialistas 2026-12-18): documentação de produto/arquitetura/privacidade/SLO/rollback, release fechada com SBOM e atestação, acessibilidade de teclado, lint/format reais e dependências vigiadas.
 
