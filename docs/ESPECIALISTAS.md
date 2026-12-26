@@ -57,3 +57,36 @@ e screenshots olhados registrados no relatório do grupo 7.
   numérico neutralizada na exportação. Regressão em
   `tests/regressao-aud06-dados-2026-12-21.test.js`, suíte 93/93,
   vereditos em `docs/AUDITORIA-ESPECIALIZADA.md`.
+## Passada ESP-08 a ESP-14 (2026-12-26)
+
+- ESP-08 desktop: N/A. Painel web estático, sem Electron e sem cliente
+  desktop decidindo sobre certificado TLS.
+- ESP-09 IoT: N/A. Sem firmware ou sensor; o painel lê série pública
+  já agregada, não coleta de dispositivo.
+- ESP-10 cloud e SRE: PASSA. Orçamento de erro em `docs/SLO.md` com
+  janela de 30 dias e parada de mudanças de visualização e método.
+- ESP-11 ofensiva (WSTG-CLNT-07): PASSA. O servidor local
+  `scripts/serve.mjs` é a única superfície HTTP própria; o teste novo
+  `tests/cors-esp11.test.js` sobe esse servidor e prova que origem
+  estranha, origem nula e origem parecida nunca voltam em
+  `Access-Control-Allow-Origin`, e que credencial nunca é liberada.
+  Em produção o painel é estático no Pages, sem CORS próprio.
+- ESP-12 defensiva e AppSec (SSDF PW.7): PASSA, decisão abaixo.
+- ESP-13 privacidade: PASSA. Registro do art. 37 em `PRIVACY.md`:
+  série agregada pública, importação local e exportação no aparelho.
+- ESP-14 QA: PASSA. `tests/transicao-estado-esp14.test.js` sobe e
+  desce os níveis de alerta pela incidência, 8 de 8 transições do
+  modelo, incluindo incidência inválida caindo em sem dado.
+
+### Revisão por tipo de mudança (PW.7)
+
+| Mudança | Revisão legível | Análise automatizada existente |
+|---|---|---|
+| Método de incidência ou projeção | Conta refeita à mão em um município | Testes de análise com cobertura, ESLint, Semgrep |
+| Ingestão e parser de CSV | Limites e rejeições lidos no diff | Testes de pipeline e de fuzz, CodeQL |
+| Série publicada | Fonte, data e total conferidos | Checagem de frescor e de links no CI |
+| Servidor local e exportação | Cabeçalhos e escape lidos por inteiro | Teste de CORS novo, Gitleaks, npm audit |
+
+Achados da passada: nenhum número sem fonte encontrado; a lacuna era
+provar o CORS do servidor local e registrar orçamento e art. 37,
+fechado nesta passada.
