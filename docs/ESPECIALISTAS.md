@@ -90,3 +90,4 @@ e screenshots olhados registrados no relatório do grupo 7.
 Achados da passada: nenhum número sem fonte encontrado; a lacuna era
 provar o CORS do servidor local e registrar orçamento e art. 37,
 fechado nesta passada.
+- Correção da varredura semanal de 28/12/2026 (frente B): clichê de padrão de IA retirado do rodapé da página e do README, trocado por texto do domínio de casos de dengue por município; detector de sinais de padrão de IA rerodado onde aplicável, design e conteúdo aprovado preservados.

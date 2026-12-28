@@ -99,7 +99,7 @@ MIT — veja [LICENSE](LICENSE). Os dados oficiais pertencem às fontes citadas;
 
 ---
 
-Segurança da informação, LGPD, IA Aplicada, Dados, Cloud e Cybersecurity sem complicar — projeto de portfólio de Manoel Victor Duarte.
+Segurança da informação, LGPD, IA Aplicada, Dados, Cloud e Cybersecurity aplicados a casos e incidência de dengue por município, projeto de portfólio de Manoel Victor Duarte.
 
 
 Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
